@@ -1,0 +1,63 @@
+#!/usr/bin/env python
+
+import argparse
+import os
+from db import *
+
+# parse the value argument
+def parse_value(pair):
+    if "=" not in pair:
+        raise argparse.ArgumentTypeError(f"Invalid value: {pair}")
+    
+    key, value = pair.split("=", 1)
+    return key.strip(), value.strip()
+
+def main():
+
+    # initialize the database
+    init_db()
+
+    # initialize the configuration from the environment variables
+    config = {
+        "application": os.getenv("APPLICATION", "myapp"),
+        "region": os.getenv("REGION", "main"),
+        "value": {}
+    }
+
+    # parse the CLI arguments
+    parser = argparse.ArgumentParser(description="CLI parser")
+
+    parser.add_argument('-application', help='Application name')
+    parser.add_argument('-region', help='Region name')
+    parser.add_argument(
+        '-value',
+        nargs='+',
+        type=parse_value,
+        help='key=value pairs')
+    
+    args = parser.parse_args()
+
+    # overwrite the configuration with the CLI arguments if they are provided
+    if args.application:
+        config["application"] = args.application
+    if args.region:
+        config["region"] = args.region
+    if args.value:
+        for key, value in args.value:
+            config["value"][key] = value
+
+    # print the configuration
+    print("Application: ", config["application"])
+    print("Region: ", config["region"])
+    print("Values: ")
+    if config["value"]:
+        for key, value in config["value"].items():
+            print(f"  {key}: {value}")
+
+    # store the configuration in the database
+    config_id = store_config(config)
+    print("Config ID: ", config_id)
+    
+    
+if __name__ == '__main__':
+    main()
