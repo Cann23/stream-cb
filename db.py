@@ -1,9 +1,12 @@
 import sqlite3
 from datetime import datetime
 
+# Database file: config.db
+DB_FILE = 'config.db'
+
 # initialize the database
 def init_db():
-    conn = sqlite3.connect('config.db')
+    conn = sqlite3.connect(DB_FILE)
     cursor = conn.cursor()
 
     cursor.execute('''
@@ -30,7 +33,7 @@ def init_db():
 
 # store the configuration in the database
 def store_config(config):
-    conn = sqlite3.connect('config.db')
+    conn = sqlite3.connect(DB_FILE)
     cursor = conn.cursor()  
 
     cursor.execute(
@@ -50,3 +53,24 @@ def store_config(config):
     conn.close()
 
     return config_id
+
+def get_all_configs():
+    conn = sqlite3.connect(DB_FILE)
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT id, application, region FROM Config")
+    configs = cursor.fetchall()
+
+    conn.close()
+    return configs
+
+def get_config_values(config_id):
+    conn = sqlite3.connect(DB_FILE)
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT key, value FROM ConfigValues WHERE config_id = ?",
+                    (config_id,))
+    values = cursor.fetchall()
+
+    conn.close()
+    return values
