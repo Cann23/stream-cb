@@ -2,7 +2,7 @@
 
 import argparse
 import os
-from db import *
+from db import init_db, store_config
 
 # parse the value argument
 def parse_value(pair):
