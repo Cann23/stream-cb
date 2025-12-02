@@ -1,9 +1,10 @@
 import os
 import random
+import sys
 from db import *
 
 # generate random data
-def generate_random_data():
+def generate_random_data(count):
 
     # Initialize the database if not os.path.exists('config.db'):
     if not os.path.exists('config.db'):
@@ -11,31 +12,38 @@ def generate_random_data():
 
     applications = ['app1', 'app2']
     regions = ['region1', 'region2', 'region3']
-    values = ['bandwidth=100 GB/s', 'bandwidth=200 GB/s', 
-              'FP_rate=50 GF/s', 'FP_rate=150 GF/s', 
-              'latency=10 ms', 'latency=20 ms']
+
+    # possible configuration values
+    values_pool = {
+        'bandwidth': ['50 GB/s', '100 GB/s', '200 GB/s', '300 GB/s'],
+        'FP_rate': ['20 GF/s', '50 GF/s', '100 GF/s', '150 GF/s'],
+        'latency': ['5 ms', '10 ms', '20 ms', '40 ms'],
+        'runtime': ['0.5 s', '1.0 s', '2.0 s', '3.5 s']
+    }
+
+    values_names = list(values_pool.keys())
     
-    for app in applications:
-        for region in regions:
-            
-            # choose at least 2 random values
-            num_values = random.randint(2, len(values))
-            selected_values = random.sample(values, num_values)
+    for _ in range(count):
+        app = random.choice(applications)
+        region = random.choice(regions)
 
-            config = {
-                "application": app,
-                "region": region,
-                "value": {}
-            }
+        # choose at least 2 random values
+        num_values = random.randint(2, len(values_names))
+        selected_values = random.sample(values_names, num_values)
 
-            for pair in selected_values:
-                key, value = pair.split('=')
-                config["value"][key] = value
+        config = {
+            "application": app,
+            "region": region,
+            "value": {}
+        }
 
-            # print("Storing config for Application:", app, "Region:", region, "Values:", config["value"])
-            store_config(config)
+        for pair in selected_values:
+            config["value"][pair] = random.choice(values_pool[pair])
 
-    print("Random data successfully generated.")
+        store_config(config)
+
+    print(f"{count} Random data successfully generated.")
 
 if __name__ == "__main__":
-    generate_random_data()
+    count = int(sys.argv[1]) if len(sys.argv) > 1 else 10
+    generate_random_data(count)
