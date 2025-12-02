@@ -1,7 +1,13 @@
 # test-cb
 
-# User supplies numbers to CB tool
+## User supplies numbers to CB tool
 ./add_cb.py -application myapp -region main -value bandwidth=100 GB/s' 'FP_rate=100 GF/s' 
 
-# To create some random data to storage
+## Create some random data to storage
 python generate_data.py
+
+## Read data from storage
+python read_data.py
+
+## Export data to data.json
+python export_data.py
