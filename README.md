@@ -11,3 +11,7 @@ python read_data.py
 
 ## Export data to data.json
 python export_data.py
+
+## Visualization
+python3 -m http.server 8000 \n
+http://localhost:8000/dashboard.html
