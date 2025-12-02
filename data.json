@@ -1,255 +1,262 @@
 [
   {
     "id": 1,
-    "application": "app1",
-    "region": "region1",
-    "created_at": "2025-11-30T21:17:28.144040",
+    "application": "app2",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.453975",
     "values": {
-      "bandwidth": "200 GB/s",
+      "FP_rate": "20 GF/s",
       "latency": "10 ms",
-      "FP_rate": "150 GF/s"
+      "runtime": "0.5 s",
+      "bandwidth": "200 GB/s"
     }
   },
   {
     "id": 2,
     "application": "app1",
-    "region": "region2",
-    "created_at": "2025-11-30T21:17:28.146588",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.456673",
     "values": {
-      "FP_rate": "50 GF/s",
-      "bandwidth": "100 GB/s"
+      "FP_rate": "100 GF/s",
+      "runtime": "1.0 s",
+      "bandwidth": "300 GB/s"
     }
   },
   {
     "id": 3,
     "application": "app1",
-    "region": "region3",
-    "created_at": "2025-11-30T21:17:28.149788",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.459207",
     "values": {
-      "latency": "10 ms",
-      "bandwidth": "100 GB/s"
+      "runtime": "0.5 s",
+      "bandwidth": "50 GB/s",
+      "FP_rate": "150 GF/s",
+      "latency": "40 ms"
     }
   },
   {
     "id": 4,
-    "application": "app2",
-    "region": "region1",
-    "created_at": "2025-11-30T21:17:28.153183",
+    "application": "app1",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.462654",
     "values": {
-      "bandwidth": "200 GB/s",
-      "FP_rate": "150 GF/s",
-      "latency": "20 ms"
+      "latency": "40 ms",
+      "FP_rate": "20 GF/s",
+      "bandwidth": "50 GB/s"
     }
   },
   {
     "id": 5,
-    "application": "app2",
+    "application": "app1",
     "region": "region2",
-    "created_at": "2025-11-30T21:17:28.156505",
+    "created_at": "2025-12-02T21:36:03.465231",
     "values": {
-      "FP_rate": "50 GF/s",
-      "bandwidth": "100 GB/s"
+      "bandwidth": "300 GB/s",
+      "runtime": "0.5 s",
+      "latency": "40 ms",
+      "FP_rate": "150 GF/s"
     }
   },
   {
     "id": 6,
     "application": "app2",
-    "region": "region3",
-    "created_at": "2025-11-30T21:17:28.159460",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.468834",
     "values": {
-      "latency": "20 ms",
       "FP_rate": "50 GF/s",
-      "bandwidth": "100 GB/s"
-    }
-  },
-  {
-    "id": 7,
-    "application": "app1",
-    "region": "region2",
-    "created_at": "2025-12-02T15:08:30.126131",
-    "values": {
-      "FP_rate": "100 GF/s",
-      "runtime": "1.0 s"
-    }
-  },
-  {
-    "id": 8,
-    "application": "app2",
-    "region": "region1",
-    "created_at": "2025-12-02T15:08:30.129270",
-    "values": {
-      "FP_rate": "100 GF/s",
-      "runtime": "0.5 s"
-    }
-  },
-  {
-    "id": 9,
-    "application": "app2",
-    "region": "region1",
-    "created_at": "2025-12-02T15:08:30.131748",
-    "values": {
       "bandwidth": "50 GB/s",
-      "FP_rate": "50 GF/s",
-      "latency": "40 ms",
       "runtime": "3.5 s"
     }
   },
   {
-    "id": 10,
+    "id": 7,
+    "application": "app2",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.472230",
+    "values": {
+      "bandwidth": "200 GB/s",
+      "runtime": "3.5 s",
+      "FP_rate": "100 GF/s"
+    }
+  },
+  {
+    "id": 8,
     "application": "app1",
     "region": "region2",
-    "created_at": "2025-12-02T15:08:30.135289",
+    "created_at": "2025-12-02T21:36:03.475571",
     "values": {
-      "bandwidth": "300 GB/s",
-      "runtime": "0.5 s",
-      "latency": "5 ms"
+      "latency": "5 ms",
+      "runtime": "1.0 s"
+    }
+  },
+  {
+    "id": 9,
+    "application": "app1",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.478794",
+    "values": {
+      "bandwidth": "200 GB/s",
+      "FP_rate": "150 GF/s"
+    }
+  },
+  {
+    "id": 10,
+    "application": "app2",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.481695",
+    "values": {
+      "latency": "5 ms",
+      "bandwidth": "200 GB/s"
     }
   },
   {
     "id": 11,
     "application": "app1",
-    "region": "region2",
-    "created_at": "2025-12-02T15:08:30.138975",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.484535",
     "values": {
-      "runtime": "0.5 s",
-      "latency": "20 ms"
+      "runtime": "1.0 s",
+      "latency": "5 ms",
+      "FP_rate": "100 GF/s"
     }
   },
   {
     "id": 12,
-    "application": "app2",
+    "application": "app1",
     "region": "region1",
-    "created_at": "2025-12-02T15:08:30.142017",
+    "created_at": "2025-12-02T21:36:03.487637",
     "values": {
-      "latency": "40 ms",
       "FP_rate": "20 GF/s",
-      "bandwidth": "200 GB/s"
+      "bandwidth": "100 GB/s"
     }
   },
   {
     "id": 13,
     "application": "app1",
     "region": "region3",
-    "created_at": "2025-12-02T15:08:30.145346",
+    "created_at": "2025-12-02T21:36:03.491167",
     "values": {
+      "bandwidth": "200 GB/s",
       "runtime": "1.0 s",
-      "bandwidth": "100 GB/s"
+      "latency": "40 ms"
     }
   },
   {
     "id": 14,
-    "application": "app1",
-    "region": "region3",
-    "created_at": "2025-12-02T15:08:30.149087",
+    "application": "app2",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.493779",
     "values": {
-      "latency": "20 ms",
-      "FP_rate": "100 GF/s"
+      "bandwidth": "200 GB/s",
+      "runtime": "0.5 s",
+      "FP_rate": "20 GF/s"
     }
   },
   {
     "id": 15,
-    "application": "app2",
-    "region": "region2",
-    "created_at": "2025-12-02T15:08:30.152553",
+    "application": "app1",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.497224",
     "values": {
-      "bandwidth": "100 GB/s",
-      "latency": "40 ms",
-      "FP_rate": "100 GF/s"
+      "latency": "5 ms",
+      "bandwidth": "100 GB/s"
     }
   },
   {
     "id": 16,
     "application": "app2",
-    "region": "region3",
-    "created_at": "2025-12-02T15:08:30.156342",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.500172",
     "values": {
-      "FP_rate": "50 GF/s",
-      "bandwidth": "100 GB/s",
-      "latency": "20 ms",
-      "runtime": "3.5 s"
+      "latency": "10 ms",
+      "runtime": "3.5 s",
+      "FP_rate": "150 GF/s",
+      "bandwidth": "100 GB/s"
     }
   },
   {
     "id": 17,
     "application": "app2",
     "region": "region2",
-    "created_at": "2025-12-02T15:08:30.159308",
+    "created_at": "2025-12-02T21:36:03.503893",
     "values": {
-      "latency": "40 ms",
-      "bandwidth": "50 GB/s"
-    }
-  },
-  {
-    "id": 18,
-    "application": "app1",
-    "region": "region1",
-    "created_at": "2025-12-02T15:08:30.162579",
-    "values": {
+      "runtime": "2.0 s",
       "bandwidth": "300 GB/s",
       "FP_rate": "100 GF/s"
     }
   },
   {
-    "id": 19,
+    "id": 18,
     "application": "app2",
     "region": "region1",
-    "created_at": "2025-12-02T15:08:30.165475",
+    "created_at": "2025-12-02T21:36:03.506968",
     "values": {
-      "latency": "20 ms",
+      "bandwidth": "50 GB/s",
+      "runtime": "3.5 s",
+      "latency": "5 ms"
+    }
+  },
+  {
+    "id": 19,
+    "application": "app1",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.509945",
+    "values": {
       "bandwidth": "100 GB/s",
-      "FP_rate": "50 GF/s"
+      "latency": "20 ms"
     }
   },
   {
     "id": 20,
     "application": "app2",
-    "region": "region3",
-    "created_at": "2025-12-02T15:08:30.169031",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.512542",
     "values": {
-      "runtime": "2.0 s",
+      "runtime": "1.0 s",
       "bandwidth": "200 GB/s"
     }
   },
   {
     "id": 21,
     "application": "app2",
-    "region": "region3",
-    "created_at": "2025-12-02T15:08:30.172270",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.516238",
     "values": {
-      "runtime": "3.5 s",
+      "latency": "40 ms",
       "bandwidth": "200 GB/s"
     }
   },
   {
     "id": 22,
-    "application": "app1",
+    "application": "app2",
     "region": "region1",
-    "created_at": "2025-12-02T15:08:30.175928",
+    "created_at": "2025-12-02T21:36:03.519868",
     "values": {
-      "runtime": "0.5 s",
-      "bandwidth": "300 GB/s",
-      "FP_rate": "100 GF/s",
-      "latency": "10 ms"
+      "FP_rate": "150 GF/s",
+      "latency": "5 ms"
     }
   },
   {
     "id": 23,
     "application": "app2",
     "region": "region1",
-    "created_at": "2025-12-02T15:08:30.179463",
+    "created_at": "2025-12-02T21:36:03.522747",
     "values": {
-      "runtime": "0.5 s",
-      "FP_rate": "100 GF/s"
+      "FP_rate": "150 GF/s",
+      "latency": "20 ms",
+      "runtime": "2.0 s",
+      "bandwidth": "300 GB/s"
     }
   },
   {
     "id": 24,
     "application": "app1",
     "region": "region3",
-    "created_at": "2025-12-02T15:08:30.183018",
+    "created_at": "2025-12-02T21:36:03.525493",
     "values": {
-      "bandwidth": "50 GB/s",
-      "latency": "20 ms",
+      "latency": "10 ms",
+      "bandwidth": "200 GB/s",
+      "FP_rate": "150 GF/s",
       "runtime": "0.5 s"
     }
   },
@@ -257,22 +264,849 @@
     "id": 25,
     "application": "app1",
     "region": "region2",
-    "created_at": "2025-12-02T15:08:30.186192",
+    "created_at": "2025-12-02T21:36:03.528267",
     "values": {
-      "FP_rate": "50 GF/s",
-      "runtime": "0.5 s",
-      "latency": "40 ms"
+      "runtime": "1.0 s",
+      "latency": "10 ms",
+      "FP_rate": "50 GF/s"
     }
   },
   {
     "id": 26,
     "application": "app1",
-    "region": "region1",
-    "created_at": "2025-12-02T15:08:30.189922",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.531915",
+    "values": {
+      "latency": "40 ms",
+      "bandwidth": "100 GB/s",
+      "FP_rate": "150 GF/s",
+      "runtime": "1.0 s"
+    }
+  },
+  {
+    "id": 27,
+    "application": "app1",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.535552",
+    "values": {
+      "runtime": "2.0 s",
+      "latency": "10 ms",
+      "bandwidth": "300 GB/s"
+    }
+  },
+  {
+    "id": 28,
+    "application": "app1",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.538896",
+    "values": {
+      "FP_rate": "150 GF/s",
+      "runtime": "0.5 s",
+      "bandwidth": "100 GB/s",
+      "latency": "40 ms"
+    }
+  },
+  {
+    "id": 29,
+    "application": "app1",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.542182",
+    "values": {
+      "runtime": "3.5 s",
+      "latency": "10 ms"
+    }
+  },
+  {
+    "id": 30,
+    "application": "app2",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.545229",
+    "values": {
+      "bandwidth": "50 GB/s",
+      "latency": "5 ms",
+      "runtime": "2.0 s",
+      "FP_rate": "50 GF/s"
+    }
+  },
+  {
+    "id": 31,
+    "application": "app1",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.548702",
+    "values": {
+      "latency": "5 ms",
+      "FP_rate": "150 GF/s"
+    }
+  },
+  {
+    "id": 32,
+    "application": "app2",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.551972",
+    "values": {
+      "FP_rate": "100 GF/s",
+      "bandwidth": "200 GB/s",
+      "runtime": "1.0 s",
+      "latency": "10 ms"
+    }
+  },
+  {
+    "id": 33,
+    "application": "app2",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.555282",
     "values": {
       "latency": "20 ms",
+      "FP_rate": "100 GF/s",
+      "runtime": "2.0 s",
+      "bandwidth": "50 GB/s"
+    }
+  },
+  {
+    "id": 34,
+    "application": "app2",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.558478",
+    "values": {
+      "latency": "40 ms",
+      "bandwidth": "100 GB/s",
+      "FP_rate": "50 GF/s"
+    }
+  },
+  {
+    "id": 35,
+    "application": "app2",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.561661",
+    "values": {
+      "runtime": "1.0 s",
+      "bandwidth": "50 GB/s",
+      "latency": "5 ms"
+    }
+  },
+  {
+    "id": 36,
+    "application": "app2",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.564583",
+    "values": {
+      "FP_rate": "20 GF/s",
+      "bandwidth": "50 GB/s",
+      "latency": "20 ms"
+    }
+  },
+  {
+    "id": 37,
+    "application": "app1",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.567858",
+    "values": {
+      "runtime": "0.5 s",
+      "bandwidth": "50 GB/s",
+      "latency": "5 ms"
+    }
+  },
+  {
+    "id": 38,
+    "application": "app2",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.571344",
+    "values": {
+      "latency": "20 ms",
+      "runtime": "3.5 s"
+    }
+  },
+  {
+    "id": 39,
+    "application": "app2",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.574690",
+    "values": {
+      "latency": "5 ms",
+      "runtime": "3.5 s",
+      "bandwidth": "100 GB/s"
+    }
+  },
+  {
+    "id": 40,
+    "application": "app1",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.578608",
+    "values": {
+      "runtime": "1.0 s",
+      "bandwidth": "300 GB/s",
+      "latency": "10 ms",
+      "FP_rate": "100 GF/s"
+    }
+  },
+  {
+    "id": 41,
+    "application": "app1",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.582907",
+    "values": {
+      "bandwidth": "200 GB/s",
+      "runtime": "3.5 s"
+    }
+  },
+  {
+    "id": 42,
+    "application": "app2",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.587579",
+    "values": {
+      "runtime": "3.5 s",
+      "latency": "40 ms",
       "FP_rate": "150 GF/s",
+      "bandwidth": "100 GB/s"
+    }
+  },
+  {
+    "id": 43,
+    "application": "app1",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.591926",
+    "values": {
+      "latency": "10 ms",
+      "runtime": "0.5 s",
+      "bandwidth": "100 GB/s"
+    }
+  },
+  {
+    "id": 44,
+    "application": "app1",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.596600",
+    "values": {
+      "latency": "20 ms",
+      "runtime": "0.5 s",
+      "FP_rate": "100 GF/s"
+    }
+  },
+  {
+    "id": 45,
+    "application": "app1",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.601514",
+    "values": {
+      "FP_rate": "50 GF/s",
+      "runtime": "0.5 s",
+      "latency": "5 ms"
+    }
+  },
+  {
+    "id": 46,
+    "application": "app2",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.605948",
+    "values": {
+      "FP_rate": "20 GF/s",
+      "latency": "20 ms",
+      "runtime": "1.0 s"
+    }
+  },
+  {
+    "id": 47,
+    "application": "app2",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.610197",
+    "values": {
+      "bandwidth": "200 GB/s",
+      "runtime": "3.5 s",
+      "FP_rate": "20 GF/s"
+    }
+  },
+  {
+    "id": 48,
+    "application": "app1",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.614888",
+    "values": {
+      "bandwidth": "300 GB/s",
+      "FP_rate": "20 GF/s",
+      "runtime": "2.0 s"
+    }
+  },
+  {
+    "id": 49,
+    "application": "app2",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.619475",
+    "values": {
+      "bandwidth": "200 GB/s",
+      "runtime": "1.0 s",
+      "FP_rate": "100 GF/s"
+    }
+  },
+  {
+    "id": 50,
+    "application": "app2",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.624249",
+    "values": {
+      "latency": "20 ms",
+      "FP_rate": "20 GF/s",
+      "runtime": "3.5 s",
+      "bandwidth": "50 GB/s"
+    }
+  },
+  {
+    "id": 51,
+    "application": "app2",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.628641",
+    "values": {
+      "runtime": "0.5 s",
+      "bandwidth": "200 GB/s",
+      "FP_rate": "100 GF/s",
+      "latency": "40 ms"
+    }
+  },
+  {
+    "id": 52,
+    "application": "app1",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.633997",
+    "values": {
+      "bandwidth": "300 GB/s",
+      "FP_rate": "150 GF/s"
+    }
+  },
+  {
+    "id": 53,
+    "application": "app2",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.637998",
+    "values": {
+      "FP_rate": "20 GF/s",
+      "latency": "5 ms",
+      "bandwidth": "50 GB/s",
+      "runtime": "3.5 s"
+    }
+  },
+  {
+    "id": 54,
+    "application": "app1",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.642897",
+    "values": {
+      "latency": "40 ms",
+      "bandwidth": "50 GB/s",
+      "FP_rate": "50 GF/s",
+      "runtime": "0.5 s"
+    }
+  },
+  {
+    "id": 55,
+    "application": "app1",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.648096",
+    "values": {
+      "bandwidth": "200 GB/s",
+      "runtime": "3.5 s",
+      "latency": "5 ms"
+    }
+  },
+  {
+    "id": 56,
+    "application": "app1",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.652925",
+    "values": {
+      "bandwidth": "200 GB/s",
+      "latency": "40 ms",
+      "runtime": "3.5 s"
+    }
+  },
+  {
+    "id": 57,
+    "application": "app1",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.657340",
+    "values": {
+      "runtime": "0.5 s",
+      "latency": "40 ms",
+      "FP_rate": "50 GF/s"
+    }
+  },
+  {
+    "id": 58,
+    "application": "app2",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.661771",
+    "values": {
+      "FP_rate": "20 GF/s",
+      "runtime": "1.0 s"
+    }
+  },
+  {
+    "id": 59,
+    "application": "app2",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.666428",
+    "values": {
+      "runtime": "3.5 s",
+      "FP_rate": "20 GF/s",
+      "latency": "10 ms",
+      "bandwidth": "200 GB/s"
+    }
+  },
+  {
+    "id": 60,
+    "application": "app2",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.670671",
+    "values": {
+      "FP_rate": "50 GF/s",
+      "bandwidth": "300 GB/s",
+      "latency": "40 ms",
+      "runtime": "0.5 s"
+    }
+  },
+  {
+    "id": 61,
+    "application": "app1",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.675475",
+    "values": {
+      "bandwidth": "100 GB/s",
+      "FP_rate": "50 GF/s",
+      "latency": "5 ms"
+    }
+  },
+  {
+    "id": 62,
+    "application": "app1",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.680040",
+    "values": {
+      "FP_rate": "100 GF/s",
+      "latency": "10 ms",
+      "bandwidth": "200 GB/s"
+    }
+  },
+  {
+    "id": 63,
+    "application": "app2",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.684431",
+    "values": {
+      "bandwidth": "200 GB/s",
+      "latency": "40 ms"
+    }
+  },
+  {
+    "id": 64,
+    "application": "app2",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.688672",
+    "values": {
+      "runtime": "3.5 s",
+      "bandwidth": "50 GB/s",
+      "latency": "20 ms"
+    }
+  },
+  {
+    "id": 65,
+    "application": "app2",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.692866",
+    "values": {
+      "bandwidth": "200 GB/s",
+      "latency": "10 ms",
+      "FP_rate": "20 GF/s",
+      "runtime": "1.0 s"
+    }
+  },
+  {
+    "id": 66,
+    "application": "app1",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.697571",
+    "values": {
+      "FP_rate": "150 GF/s",
+      "runtime": "0.5 s",
+      "latency": "20 ms"
+    }
+  },
+  {
+    "id": 67,
+    "application": "app2",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.701850",
+    "values": {
+      "latency": "10 ms",
+      "bandwidth": "200 GB/s"
+    }
+  },
+  {
+    "id": 68,
+    "application": "app2",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.706006",
+    "values": {
+      "runtime": "2.0 s",
+      "FP_rate": "100 GF/s"
+    }
+  },
+  {
+    "id": 69,
+    "application": "app1",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.710516",
+    "values": {
+      "latency": "5 ms",
+      "FP_rate": "100 GF/s",
+      "bandwidth": "200 GB/s"
+    }
+  },
+  {
+    "id": 70,
+    "application": "app2",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.715428",
+    "values": {
+      "bandwidth": "100 GB/s",
+      "latency": "40 ms",
+      "runtime": "0.5 s"
+    }
+  },
+  {
+    "id": 71,
+    "application": "app2",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.719845",
+    "values": {
+      "bandwidth": "200 GB/s",
+      "runtime": "2.0 s",
+      "FP_rate": "150 GF/s"
+    }
+  },
+  {
+    "id": 72,
+    "application": "app1",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.724265",
+    "values": {
+      "latency": "20 ms",
+      "runtime": "1.0 s",
+      "FP_rate": "50 GF/s",
+      "bandwidth": "100 GB/s"
+    }
+  },
+  {
+    "id": 73,
+    "application": "app2",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.728627",
+    "values": {
+      "FP_rate": "50 GF/s",
+      "bandwidth": "200 GB/s",
+      "latency": "5 ms"
+    }
+  },
+  {
+    "id": 74,
+    "application": "app2",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.733260",
+    "values": {
+      "latency": "10 ms",
+      "runtime": "1.0 s",
+      "FP_rate": "150 GF/s"
+    }
+  },
+  {
+    "id": 75,
+    "application": "app2",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.737646",
+    "values": {
+      "runtime": "1.0 s",
+      "FP_rate": "100 GF/s",
+      "latency": "5 ms"
+    }
+  },
+  {
+    "id": 76,
+    "application": "app1",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.742311",
+    "values": {
+      "runtime": "0.5 s",
+      "latency": "40 ms",
+      "bandwidth": "50 GB/s"
+    }
+  },
+  {
+    "id": 77,
+    "application": "app1",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.746910",
+    "values": {
+      "FP_rate": "20 GF/s",
+      "latency": "20 ms",
+      "bandwidth": "200 GB/s",
+      "runtime": "2.0 s"
+    }
+  },
+  {
+    "id": 78,
+    "application": "app2",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.750977",
+    "values": {
+      "latency": "40 ms",
+      "FP_rate": "100 GF/s",
+      "runtime": "0.5 s",
+      "bandwidth": "50 GB/s"
+    }
+  },
+  {
+    "id": 79,
+    "application": "app1",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.755358",
+    "values": {
+      "runtime": "0.5 s",
+      "bandwidth": "50 GB/s"
+    }
+  },
+  {
+    "id": 80,
+    "application": "app1",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.759128",
+    "values": {
+      "latency": "5 ms",
+      "FP_rate": "150 GF/s",
+      "bandwidth": "300 GB/s",
+      "runtime": "1.0 s"
+    }
+  },
+  {
+    "id": 81,
+    "application": "app2",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.762368",
+    "values": {
+      "runtime": "2.0 s",
+      "bandwidth": "300 GB/s",
+      "latency": "10 ms",
+      "FP_rate": "150 GF/s"
+    }
+  },
+  {
+    "id": 82,
+    "application": "app2",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.765363",
+    "values": {
+      "runtime": "0.5 s",
+      "latency": "10 ms",
+      "FP_rate": "50 GF/s"
+    }
+  },
+  {
+    "id": 83,
+    "application": "app2",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.768775",
+    "values": {
+      "FP_rate": "20 GF/s",
+      "latency": "10 ms",
       "bandwidth": "300 GB/s"
+    }
+  },
+  {
+    "id": 84,
+    "application": "app2",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.771855",
+    "values": {
+      "latency": "40 ms",
+      "runtime": "3.5 s",
+      "bandwidth": "300 GB/s"
+    }
+  },
+  {
+    "id": 85,
+    "application": "app2",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.775574",
+    "values": {
+      "latency": "40 ms",
+      "bandwidth": "50 GB/s",
+      "FP_rate": "20 GF/s",
+      "runtime": "2.0 s"
+    }
+  },
+  {
+    "id": 86,
+    "application": "app2",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.778910",
+    "values": {
+      "latency": "5 ms",
+      "bandwidth": "100 GB/s",
+      "runtime": "0.5 s",
+      "FP_rate": "20 GF/s"
+    }
+  },
+  {
+    "id": 87,
+    "application": "app1",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.782009",
+    "values": {
+      "runtime": "1.0 s",
+      "bandwidth": "50 GB/s",
+      "latency": "5 ms",
+      "FP_rate": "150 GF/s"
+    }
+  },
+  {
+    "id": 88,
+    "application": "app1",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.785672",
+    "values": {
+      "runtime": "3.5 s",
+      "latency": "5 ms",
+      "FP_rate": "20 GF/s"
+    }
+  },
+  {
+    "id": 89,
+    "application": "app2",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.788892",
+    "values": {
+      "runtime": "3.5 s",
+      "bandwidth": "200 GB/s",
+      "latency": "5 ms",
+      "FP_rate": "50 GF/s"
+    }
+  },
+  {
+    "id": 90,
+    "application": "app1",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.792164",
+    "values": {
+      "latency": "40 ms",
+      "bandwidth": "300 GB/s",
+      "FP_rate": "50 GF/s",
+      "runtime": "1.0 s"
+    }
+  },
+  {
+    "id": 91,
+    "application": "app2",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.795572",
+    "values": {
+      "runtime": "1.0 s",
+      "bandwidth": "100 GB/s",
+      "FP_rate": "150 GF/s",
+      "latency": "20 ms"
+    }
+  },
+  {
+    "id": 92,
+    "application": "app1",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.798818",
+    "values": {
+      "runtime": "1.0 s",
+      "bandwidth": "50 GB/s"
+    }
+  },
+  {
+    "id": 93,
+    "application": "app2",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.802133",
+    "values": {
+      "bandwidth": "50 GB/s",
+      "runtime": "0.5 s"
+    }
+  },
+  {
+    "id": 94,
+    "application": "app1",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.805411",
+    "values": {
+      "runtime": "2.0 s",
+      "latency": "5 ms",
+      "bandwidth": "200 GB/s"
+    }
+  },
+  {
+    "id": 95,
+    "application": "app1",
+    "region": "region3",
+    "created_at": "2025-12-02T21:36:03.808313",
+    "values": {
+      "runtime": "2.0 s",
+      "bandwidth": "100 GB/s"
+    }
+  },
+  {
+    "id": 96,
+    "application": "app2",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.811354",
+    "values": {
+      "latency": "10 ms",
+      "bandwidth": "100 GB/s",
+      "FP_rate": "150 GF/s"
+    }
+  },
+  {
+    "id": 97,
+    "application": "app2",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.814552",
+    "values": {
+      "bandwidth": "300 GB/s",
+      "FP_rate": "150 GF/s",
+      "runtime": "1.0 s",
+      "latency": "20 ms"
+    }
+  },
+  {
+    "id": 98,
+    "application": "app2",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.818533",
+    "values": {
+      "runtime": "2.0 s",
+      "bandwidth": "50 GB/s"
+    }
+  },
+  {
+    "id": 99,
+    "application": "app2",
+    "region": "region1",
+    "created_at": "2025-12-02T21:36:03.823021",
+    "values": {
+      "bandwidth": "300 GB/s",
+      "runtime": "0.5 s",
+      "FP_rate": "150 GF/s"
+    }
+  },
+  {
+    "id": 100,
+    "application": "app1",
+    "region": "region2",
+    "created_at": "2025-12-02T21:36:03.828558",
+    "values": {
+      "bandwidth": "100 GB/s",
+      "latency": "5 ms",
+      "runtime": "1.0 s",
+      "FP_rate": "50 GF/s"
     }
   }
 ]

@@ -17,9 +17,8 @@
 <label>Region:</label>
 <select id="regionSelect"></select>
 
-<label>Metric:</label>
-<select id="metricSelect"></select>
-
+<label>Value:</label>
+<select id="valueSelect"></select>
 <div id="chart" style="margin-top: 40px; height: 500px;"></div>
 
 <script>
@@ -36,8 +35,7 @@ fetch("data.json")
 function initDropdowns() {
     const appSelect = document.getElementById("appSelect");
     const regionSelect = document.getElementById("regionSelect");
-    const metricSelect = document.getElementById("metricSelect");
-
+    const valueSelect = document.getElementById("valueSelect");
     // Fill Application dropdown
     const apps = [...new Set(rawData.map(r => r.application))];
     apps.forEach(app => {
@@ -50,20 +48,19 @@ function initDropdowns() {
     // When application changes → load regions
     appSelect.onchange = () => {
         updateRegions();
-        updateMetrics();
+        updateValues();
         drawChart();
     };
 
     regionSelect.onchange = () => {
-        updateMetrics();
+        updateValues();
         drawChart();
     };
 
-    metricSelect.onchange = () => drawChart();
-
+    valueSelect.onchange = () => drawChart();
     // Initialize everything
     updateRegions();
-    updateMetrics();
+    updateValues();
     drawChart();
 }
 
@@ -88,57 +85,81 @@ function updateRegions() {
     });
 }
 
-function updateMetrics() {
+function updateValues() {
     const app = appSelect.value;
     const region = regionSelect.value;
 
-    const metricSelect = document.getElementById("metricSelect");
-    metricSelect.innerHTML = "";
+    const valueSelect = document.getElementById("valueSelect");
+    valueSelect.innerHTML = "";
 
-    // Find first matching record to list metrics
+    // Find first matching record to list values
     const record = rawData.find(
         r => r.application === app && r.region === region
     );
 
     if (!record) return;
 
-    const metrics = Object.keys(record.values);
-    metrics.forEach(metric => {
+    const values = Object.keys(record.values);
+    values.forEach(value => {
         const opt = document.createElement("option");
-        opt.value = metric;
-        opt.text = metric;
-        metricSelect.appendChild(opt);
+        opt.value = value;
+        opt.text = value;
+        valueSelect.appendChild(opt);
     });
 }
 
 function drawChart() {
     const app = appSelect.value;
     const region = regionSelect.value;
-    const metric = metricSelect.value;
+    const value = valueSelect.value;
 
-    if (!metric) return;
+    if (!value) return;
 
-    // Filter matching rows
+    // Filter rows
     const filtered = rawData
         .filter(r => r.application === app && r.region === region)
         .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
 
     const x = filtered.map(r => r.created_at);
-    const y = filtered.map(r => Number(r.values[metric]) || r.values[metric]);
 
+    // --- Dynamic unit detection ---
+    // Example: "20 ms", "10 GB/s", "150 GF/s"
+    function parseValue(str) {
+        if (typeof str === "number") return { num: str, unit: "" };
+
+        const match = String(str).match(/([\d.]+)\s*(.*)/);
+        if (!match) return { num: NaN, unit: "" };
+
+        return {
+            num: parseFloat(match[1]),
+            unit: match[2] || ""
+        };
+    }
+
+    // Convert all values to numeric + capture the unit
+    let parsed = filtered.map(r => parseValue(r.values[value]));
+
+    // Extract units (we assume all rows have same unit)
+    const unit = parsed[0]?.unit || "";
+
+    const y = parsed.map(p => p.num);
+
+    // Plotly trace
     const trace = {
         x: x,
         y: y,
         mode: 'lines+markers',
-        name: metric
+        name: value
     };
 
     Plotly.newPlot("chart", [trace], {
-        title: `${metric} over time — ${app} / ${region}`,
+        title: `${value} over time — ${app} / ${region}`,
         xaxis: { title: "Timestamp" },
-        yaxis: { title: metric }
+        yaxis: { title: `${value} (${unit})` }
     });
 }
+
+
 </script>
 
 </body>
