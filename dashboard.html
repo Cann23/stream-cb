@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Benchmark Dashboard</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+
+<body style="font-family: Arial; margin: 20px;">
+
+<h1>Benchmark Visualization</h1>
+
+<!-- Dropdown menus -->
+<label>Application:</label>
+<select id="appSelect"></select>
+
+<label>Region:</label>
+<select id="regionSelect"></select>
+
+<label>Metric:</label>
+<select id="metricSelect"></select>
+
+<div id="chart" style="margin-top: 40px; height: 500px;"></div>
+
+<script>
+let rawData = [];
+
+// Load JSON from local file
+fetch("data.json")
+  .then(res => res.json())
+  .then(data => {
+      rawData = data;
+      initDropdowns();
+  });
+
+function initDropdowns() {
+    const appSelect = document.getElementById("appSelect");
+    const regionSelect = document.getElementById("regionSelect");
+    const metricSelect = document.getElementById("metricSelect");
+
+    // Fill Application dropdown
+    const apps = [...new Set(rawData.map(r => r.application))];
+    apps.forEach(app => {
+        const opt = document.createElement("option");
+        opt.value = app;
+        opt.text = app;
+        appSelect.appendChild(opt);
+    });
+
+    // When application changes → load regions
+    appSelect.onchange = () => {
+        updateRegions();
+        updateMetrics();
+        drawChart();
+    };
+
+    regionSelect.onchange = () => {
+        updateMetrics();
+        drawChart();
+    };
+
+    metricSelect.onchange = () => drawChart();
+
+    // Initialize everything
+    updateRegions();
+    updateMetrics();
+    drawChart();
+}
+
+function updateRegions() {
+    const app = appSelect.value;
+    const regionSelect = document.getElementById("regionSelect");
+    regionSelect.innerHTML = "";
+
+    const regions = [
+        ...new Set(
+            rawData
+              .filter(r => r.application === app)
+              .map(r => r.region)
+        )
+    ];
+
+    regions.forEach(region => {
+        const opt = document.createElement("option");
+        opt.value = region;
+        opt.text = region;
+        regionSelect.appendChild(opt);
+    });
+}
+
+function updateMetrics() {
+    const app = appSelect.value;
+    const region = regionSelect.value;
+
+    const metricSelect = document.getElementById("metricSelect");
+    metricSelect.innerHTML = "";
+
+    // Find first matching record to list metrics
+    const record = rawData.find(
+        r => r.application === app && r.region === region
+    );
+
+    if (!record) return;
+
+    const metrics = Object.keys(record.values);
+    metrics.forEach(metric => {
+        const opt = document.createElement("option");
+        opt.value = metric;
+        opt.text = metric;
+        metricSelect.appendChild(opt);
+    });
+}
+
+function drawChart() {
+    const app = appSelect.value;
+    const region = regionSelect.value;
+    const metric = metricSelect.value;
+
+    if (!metric) return;
+
+    // Filter matching rows
+    const filtered = rawData
+        .filter(r => r.application === app && r.region === region)
+        .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+
+    const x = filtered.map(r => r.created_at);
+    const y = filtered.map(r => Number(r.values[metric]) || r.values[metric]);
+
+    const trace = {
+        x: x,
+        y: y,
+        mode: 'lines+markers',
+        name: metric
+    };
+
+    Plotly.newPlot("chart", [trace], {
+        title: `${metric} over time — ${app} / ${region}`,
+        xaxis: { title: "Timestamp" },
+        yaxis: { title: metric }
+    });
+}
+</script>
+
+</body>
+</html>
