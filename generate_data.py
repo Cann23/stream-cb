@@ -37,8 +37,8 @@ def generate_random_data(count):
             "value": {}
         }
 
-        for pair in selected_values:
-            config["value"][pair] = random.choice(values_pool[pair])
+        for selected_value in selected_values:
+            config["value"][selected_value] = random.choice(values_pool[selected_value])
 
         store_config(config)
 
