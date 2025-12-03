@@ -5,6 +5,7 @@
 
 ## Create some random data to storage
 python generate_data.py
+python generate_data.py count
 
 ## Read data from storage
 python read_data.py
