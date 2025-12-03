@@ -13,5 +13,6 @@ python read_data.py
 python export_data.py
 
 ## Visualization
-python3 -m http.server 8000 \n
+python3 -m http.server 8000
+
 http://localhost:8000/dashboard.html
