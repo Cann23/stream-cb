@@ -15,10 +15,10 @@ def generate_random_data(count):
 
     # possible configuration values
     values_pool = {
-        'bandwidth': ['50 GB/s', '100 GB/s', '200 GB/s', '300 GB/s'],
-        'FP_rate': ['20 GF/s', '50 GF/s', '100 GF/s', '150 GF/s'],
-        'latency': ['5 ms', '10 ms', '20 ms', '40 ms'],
-        'runtime': ['0.5 s', '1.0 s', '2.0 s', '3.5 s']
+        'bandwidth': ['50 GB/s', '104857600 KB/s', '204800 MB/s', '250 GB/s'],
+        'FP_rate': ['20 GF/s', '50000 MF/s', '100000000 KF/s', '150 GF/s'],
+        'latency': ['10 ms', '0.005 s', '20000 us', '40 ms'],
+        'runtime': ['10.0 s', '20000.0 ms', '0.5 min', '45.0 s']
     }
 
     values_names = list(values_pool.keys())
