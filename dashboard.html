@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Benchmark Dashboard</title>
+    <script src="unit.js"></script>
     <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
 </head>
 
@@ -23,6 +24,7 @@
 
 <script>
 let rawData = [];
+let appSelect, regionSelect, valueSelect;
 
 // Load JSON from local file
 fetch("data.json?ts=" + Date.now(), { cache: "no-store" })
@@ -33,9 +35,9 @@ fetch("data.json?ts=" + Date.now(), { cache: "no-store" })
     });
 
 function initDropdowns() {
-    const appSelect = document.getElementById("appSelect");
-    const regionSelect = document.getElementById("regionSelect");
-    const valueSelect = document.getElementById("valueSelect");
+    appSelect = document.getElementById("appSelect");
+    regionSelect = document.getElementById("regionSelect");
+    valueSelect = document.getElementById("valueSelect");
     // Fill Application dropdown
     const apps = [...new Set(rawData.map(r => r.application))];
     apps.forEach(app => {
@@ -129,47 +131,40 @@ function drawChart() {
 
     const x = filtered.map(r => createdAtToBase64(r.created_at));
 
-    // Function to parse value into number and unit
-    function parseValue(str) {
-        if (typeof str === "number") return { num: str, unit: "" };
+    const parsed = filtered.map(r => {
+        const raw = r.values[value];
+        if (!raw) return { num: NaN, rawUnit: "" };
+        const normalized = parseAndNormalize(raw, value); // units.js function
+        return { num: normalized, rawUnit: raw };
+    });
 
-        const match = String(str).match(/([\d.]+)\s*(.*)/);
-        if (!match) return { num: NaN, unit: "" };
-
-        return {
-            num: parseFloat(match[1]),
-            unit: match[2] || ""
-        };
-    }
-
-    // Convert all values to numeric + capture the unit
-    const parsed = filtered.map(r => parseValue(r.values[value]));
-
-    // Remove NaNs to avoid Plotly auto-scaling issues
     const y = parsed.map(p => p.num).filter(n => !isNaN(n));
     if (y.length === 0) return; // nothing to plot
 
-    // Extract units (we assume all rows have same unit)
-    const unit = parsed.find(p => !isNaN(p.num))?.unit || "";
+    // Canonical unit for axis
+    const canonicalUnit = defaultUnits[value] || "";
 
     // Force y-axis to start from zero
     const yMax = Math.max(...y) * 1.1; // add 10% padding on top
 
+    // Hover text shows only original value
+    const hoverText = parsed.map(p => p.rawUnit || "N/A");
+    
     // Plotly trace
     const trace = {
         x: x,
-        y: y,
+        y: parsed.map(p => p.num),
         mode: 'lines+markers',
-        name: value
+        name: value,
+        text: hoverText,
+        hovertemplate: '%{x}<br>%{text}<extra></extra>'
     };
 
+    // Draw chart
     Plotly.newPlot("chart", [trace], {
         title: `${value} over time — ${app} / ${region}`,
         xaxis: { title: "Timestamp" },
-        yaxis: { 
-            title: `${value} (${unit})`,
-            range: [0, yMax]
-        }
+        yaxis: { title: `${value} (${canonicalUnit})`, range: [0, yMax] }
     });
 }
 
