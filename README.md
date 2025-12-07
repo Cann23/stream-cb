@@ -1,7 +1,7 @@
 # test-cb
 
 ## User supplies numbers to CB tool
-./add_cb.py -application myapp -region main -value bandwidth=100 GB/s' 'FP_rate=100 GF/s' 
+./add_cb.py -application myapp1 -region test -value 'bandwidth=50 GB/s' 'FP_rate=50 GF/s' 'latency=10 ms'
 
 ## Create some random data to storage
 python generate_data.py
