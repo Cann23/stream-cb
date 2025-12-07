@@ -129,8 +129,7 @@ function drawChart() {
 
     const x = filtered.map(r => createdAtToBase64(r.created_at));
 
-    // --- Dynamic unit detection ---
-    // Example: "20 ms", "10 GB/s", "150 GF/s"
+    // Function to parse value into number and unit
     function parseValue(str) {
         if (typeof str === "number") return { num: str, unit: "" };
 
@@ -144,12 +143,17 @@ function drawChart() {
     }
 
     // Convert all values to numeric + capture the unit
-    let parsed = filtered.map(r => parseValue(r.values[value]));
+    const parsed = filtered.map(r => parseValue(r.values[value]));
+
+    // Remove NaNs to avoid Plotly auto-scaling issues
+    const y = parsed.map(p => p.num).filter(n => !isNaN(n));
+    if (y.length === 0) return; // nothing to plot
 
     // Extract units (we assume all rows have same unit)
-    const unit = parsed[0]?.unit || "";
+    const unit = parsed.find(p => !isNaN(p.num))?.unit || "";
 
-    const y = parsed.map(p => p.num);
+    // Force y-axis to start from zero
+    const yMax = Math.max(...y) * 1.1; // add 10% padding on top
 
     // Plotly trace
     const trace = {
@@ -159,14 +163,12 @@ function drawChart() {
         name: value
     };
 
-    // Force y-axis to start from zero
-    const yMax = Math.max(...y) * 1.1; // a little space above max
     Plotly.newPlot("chart", [trace], {
         title: `${value} over time — ${app} / ${region}`,
         xaxis: { title: "Timestamp" },
         yaxis: { 
             title: `${value} (${unit})`,
-            range: [0, yMax] 
+            range: [0, yMax]
         }
     });
 }
