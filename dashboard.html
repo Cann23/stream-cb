@@ -25,12 +25,12 @@
 let rawData = [];
 
 // Load JSON from local file
-fetch("data.json")
-  .then(res => res.json())
-  .then(data => {
-      rawData = data;
-      initDropdowns();
-  });
+fetch("data.json?ts=" + Date.now(), { cache: "no-store" })
+    .then(res => res.json())
+    .then(data => {
+        rawData = data;
+        initDropdowns();
+    });
 
 function initDropdowns() {
     const appSelect = document.getElementById("appSelect");
@@ -108,6 +108,13 @@ function updateValues() {
     });
 }
 
+function createdAtToBase64(str) {
+    const sliceStr = str.slice(-6); // last 6 chars, 6 bytes
+    const base64 = window.btoa(sliceStr); // base64 encode
+
+    return base64; // Remove '=' padding
+}
+
 function drawChart() {
     const app = appSelect.value;
     const region = regionSelect.value;
@@ -120,7 +127,7 @@ function drawChart() {
         .filter(r => r.application === app && r.region === region)
         .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
 
-    const x = filtered.map(r => r.created_at);
+    const x = filtered.map(r => createdAtToBase64(r.created_at));
 
     // --- Dynamic unit detection ---
     // Example: "20 ms", "10 GB/s", "150 GF/s"
@@ -152,10 +159,15 @@ function drawChart() {
         name: value
     };
 
+    // Force y-axis to start from zero
+    const yMax = Math.max(...y) * 1.1; // a little space above max
     Plotly.newPlot("chart", [trace], {
         title: `${value} over time — ${app} / ${region}`,
         xaxis: { title: "Timestamp" },
-        yaxis: { title: `${value} (${unit})` }
+        yaxis: { 
+            title: `${value} (${unit})`,
+            range: [0, yMax] 
+        }
     });
 }
 
