@@ -1,3 +1,6 @@
+stages:
+  - test
+
 cx_test:
   stage: test
   image: alpine:latest
