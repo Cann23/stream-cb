@@ -7,12 +7,13 @@ cx_test:
     - testcluster
 
   script: |
+    module load sqlite || true
     echo "Running CI task"
-    VALUE=$RANDOM
-    echo "Random value: $VALUE"
+    VALUE=${RANDOM}
+    echo "Random value: ${VALUE}"
     sqlite3 test.db "CREATE TABLE IF NOT EXISTS data (value INTEGER);"
-    sqlite3 test.db "INSERT INTO data VALUES ($VALUE);"
-    sqlite3 test.db "INSERT INTO data VALUES ($RANDOM);"
+    sqlite3 test.db "INSERT INTO data VALUES (${VALUE});"
+    sqlite3 test.db "INSERT INTO data VALUES (${RANDOM});"
 
   artifacts:
     paths:
