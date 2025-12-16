@@ -1,0 +1,17 @@
+cx_test:
+  stage: test
+  image: alpine:latest
+
+  script:
+    - echo "Running CI task"
+    - echo "Random value: $RANDOM"
+
+  after_script:
+    - apk add --no-cache sqlite
+    - sqlite3 test.db "CREATE TABLE IF NOT EXISTS data (value INTEGER);"
+    - sqlite3 test.db "INSERT INTO data VALUES ($RANDOM);"
+    - sqlite3 test.db "INSERT INTO data VALUES ($RANDOM);"
+
+  artifacts:
+    paths:
+      - test.db
