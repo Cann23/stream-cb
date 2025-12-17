@@ -9,12 +9,6 @@ test_job:
     SLURM_TIMELIMIT: 30
     SLURM_ACCOUNT: $AUTH_USER # Use SLURM account
 
-  cache:
-    key: "persistent-db-key" # Use a persistent key for caching
-    paths:
-      - config.db
-    policy: pull-push
-
   script:
     - echo "Running main CI task..."
     - chmod +x add_cb.py read_data.py
