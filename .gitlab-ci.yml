@@ -12,7 +12,7 @@ test_job:
   
   after_script:
     - module load sqlite || true 
-    - echo "Finalizing: Creating and filling DB"
+    - echo "Creating and filling DB"
     
     # Create DB and insert random values
     - sqlite3 test.db "CREATE TABLE IF NOT EXISTS data (value INTEGER);"
