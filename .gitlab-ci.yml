@@ -7,7 +7,6 @@ test_job:
     - testcluster
   variables:
     SLURM_TIMELIMIT: 30
-    SLURM_ACCOUNT: $AUTH_USER
 
   script:
     - echo "Running main CI task..."
