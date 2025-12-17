@@ -1,11 +1,10 @@
 stages:
   - test
 
-cx_test:
+test:
   stage: test
-  tags:
-    - testcluster
-
+  variables: 
+      SLURM_TIMELIMIT: 30
   script: |
     module load sqlite || true
     echo "Running CI task"
@@ -18,3 +17,5 @@ cx_test:
   artifacts:
     paths:
       - test.db
+  tags:
+      - testcluster
