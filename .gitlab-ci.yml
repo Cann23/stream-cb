@@ -12,9 +12,6 @@ test_job:
   script:
     - echo "Running main CI task..."
     - chmod +x add_cb.py read_data.py
-
-    # prevents job failure if slurm rejects the job
-    - echo "Placeholder for main compute job" || true
     
   after_script:
     - echo "--- Step 1 Create and Fill DB ---"
