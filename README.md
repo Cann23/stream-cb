@@ -17,3 +17,7 @@ python export_data.py
 python3 -m http.server 8000
 
 http://localhost:8000/dashboard.html
+
+## Cx system
+Step 1 Create and Fill DB
+Step 2 Verify DB Content
