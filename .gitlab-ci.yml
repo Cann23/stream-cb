@@ -7,21 +7,19 @@ test_job:
     - testcluster
   variables:
     SLURM_TIMELIMIT: 30
-  script:
-    - echo "Running main CI task logic"
   
+  script:
+    - echo "Running main CI task..."
+    - chmod +x add_cb.py read_data.py
+    
   after_script:
-    - module load sqlite || true 
-    - echo "Creating and filling DB"
+    - echo "--- Step 1: Create and Fill DB ---"
+    - python3 add_cb.py -application "GitLabCI" -region "TestCluster" -value "bandwidth=$RANDOM GB/s" "FP_rate=$RANDOM GF/s" "latency=$RANDOM ms"
     
-    # Create DB and insert random values
-    - sqlite3 test.db "CREATE TABLE IF NOT EXISTS data (value INTEGER);"
-    - sqlite3 test.db "INSERT INTO data VALUES ($RANDOM);"
-    - sqlite3 test.db "INSERT INTO data VALUES ($RANDOM);"
-    
-    - echo "DB created successfully."
+    - echo "--- Step 2: Verify DB Content ---"
+    - python3 read_data.py
 
   artifacts:
     paths:
-      - test.db
+      - config.db
     when: always
