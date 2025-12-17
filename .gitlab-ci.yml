@@ -1,21 +1,27 @@
 stages:
   - test
 
-test:
+test_job:
   stage: test
-  variables: 
-      SLURM_TIMELIMIT: 30
-  script: |
-    module load sqlite || true
-    echo "Running CI task"
-    VALUE=${RANDOM}
-    echo "Random value: ${VALUE}"
-    sqlite3 test.db "CREATE TABLE IF NOT EXISTS data (value INTEGER);"
-    sqlite3 test.db "INSERT INTO data VALUES (${VALUE});"
-    sqlite3 test.db "INSERT INTO data VALUES (${RANDOM});"
+  tags:
+    - testcluster
+  variables:
+    SLURM_TIMELIMIT: 30
+  script:
+    - echo "Running main CI task logic"
+  
+  after_script:
+    - module load sqlite || true 
+    - echo "Finalizing: Creating and filling DB"
+    
+    # Create DB and insert random values
+    - sqlite3 test.db "CREATE TABLE IF NOT EXISTS data (value INTEGER);"
+    - sqlite3 test.db "INSERT INTO data VALUES ($RANDOM);"
+    - sqlite3 test.db "INSERT INTO data VALUES ($RANDOM);"
+    
+    - echo "DB created successfully."
 
   artifacts:
     paths:
       - test.db
-  tags:
-      - testcluster
+    when: always
