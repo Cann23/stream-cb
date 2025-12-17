@@ -13,10 +13,10 @@ test_job:
     - chmod +x add_cb.py read_data.py
     
   after_script:
-    - echo "--- Step 1: Create and Fill DB ---"
+    - echo "--- Step 1 Create and Fill DB ---"
     - python3 add_cb.py -application "GitLabCI" -region "TestCluster" -value "bandwidth=$RANDOM GB/s" "FP_rate=$RANDOM GF/s" "latency=$RANDOM ms"
     
-    - echo "--- Step 2: Verify DB Content ---"
+    - echo "--- Step 2 Verify DB Content ---"
     - python3 read_data.py
 
   artifacts:
