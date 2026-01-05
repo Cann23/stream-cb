@@ -59,6 +59,8 @@ generate_dashboard:
 pages:
   stage: pages
   needs: ["generate_dashboard"]
+  tags:
+    - testcluster
   script:
     - echo "Deploying pages..."
   artifacts:
