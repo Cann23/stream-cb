@@ -1,8 +1,9 @@
 stages:
-  - test
+  - update
+  - report
 
-test_job:
-  stage: test
+update_db:
+  stage: update
   tags:
     - testcluster
   variables:
@@ -16,19 +17,42 @@ test_job:
 
   script:
     - echo "Running main CI task..."
-    - chmod +x add_cb.py read_data.py
+    - chmod +x add_cb.py read_data.py export_data.py
     
   after_script:
-    - echo "--- Step 1 Create and Fill DB ---"
+    - echo "--- Updating DB ---"
     - python3 add_cb.py -application "GitLabCI" -region "TestCluster" -value "bandwidth=$RANDOM GB/s" "FP_rate=$RANDOM GF/s" "latency=$RANDOM ms"
     
-    - echo "--- Step 2 Verify DB Content ---"
-    - python3 read_data.py
-
-    - echo "--- Step 3 export DB content to data.json ---"
-    - python3 export_data.py
-
   artifacts:
     paths:
       - config.db
+
+generate_dashboard:
+  stage: report
+  needs: ["update_db"]
+  when: always
+  tags:
+    - testcluster
+
+  cache:
+    key: "persistent-db-v1"
+    paths:
+      - config.db
+    policy: pull # only pull to avoid overwriting
+
+  script:
+    - echo "--- Reading data from DB ---"
+    - python3 read_data.py
+
+    - echo "--- Exporting DB to json ---"
+    - python3 export_data.py
+
+    - echo "--- Generating Dashboard ---"
+    - mkdir -p public
+    - cp dashboard.html public/index.html
+  
+  artifacts:
     when: always
+    paths:
+      - data.json
+      - public/index.html
