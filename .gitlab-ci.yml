@@ -1,6 +1,7 @@
 stages:
   - update
   - report
+  - pages
 
 update_db:
   stage: update
@@ -16,13 +17,10 @@ update_db:
     policy: pull-push
 
   script:
-    - echo "Running main CI task..."
-    - chmod +x add_cb.py read_data.py export_data.py
-    
-  after_script:
     - echo "--- Updating DB ---"
+    - chmod +x add_cb.py read_data.py export_data.py
     - python3 add_cb.py -application "GitLabCI" -region "TestCluster" -value "bandwidth=$RANDOM GB/s" "FP_rate=$RANDOM GF/s" "latency=$RANDOM ms"
-    
+        
   artifacts:
     paths:
       - config.db
@@ -50,9 +48,21 @@ generate_dashboard:
     - echo "--- Generating Dashboard ---"
     - mkdir -p public
     - cp dashboard.html public/index.html
+    - cp data.json public/data.json
   
   artifacts:
     when: always
     paths:
-      - data.json
+      - public/data.json
       - public/index.html
+
+pages:
+  stage: pages
+  needs: ["generate_dashboard"]
+  script:
+    - echo "Deploying pages..."
+  artifacts:
+    paths:
+      - public
+  only:
+    - main
