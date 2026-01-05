@@ -25,6 +25,9 @@ test_job:
     - echo "--- Step 2 Verify DB Content ---"
     - python3 read_data.py
 
+    - echo "--- Step 3 export DB content to data.json ---"
+    - python3 export_data.py
+
   artifacts:
     paths:
       - config.db
