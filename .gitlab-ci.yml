@@ -9,7 +9,7 @@ test_job:
     SLURM_TIMELIMIT: 30
 
   cache:
-    key: "persistent-db-key"
+    key: "persistent-db-v1"
     paths:
       - config.db
     policy: pull-push
