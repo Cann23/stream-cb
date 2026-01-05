@@ -49,12 +49,14 @@ generate_dashboard:
     - mkdir -p public
     - cp dashboard.html public/index.html
     - cp data.json public/data.json
+    - cp unit.js public/unit.js
   
   artifacts:
     when: always
     paths:
       - public/data.json
       - public/index.html
+      - public/unit.js
 
 pages:
   stage: pages
