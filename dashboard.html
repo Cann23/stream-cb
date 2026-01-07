@@ -94,15 +94,18 @@ function updateValues() {
     const valueSelect = document.getElementById("valueSelect");
     valueSelect.innerHTML = "";
 
-    // Find first matching record to list values
-    const record = rawData.find(
-        r => r.application === app && r.region === region
-    );
+    // Collect ALL values across ALL matching records
+    const valueSet = new Set();
 
-    if (!record) return;
+    rawData
+        .filter(r => r.application === app && r.region === region)
+        .forEach(r => {
+            Object.keys(r.values || {}).forEach(k => valueSet.add(k));
+        });
 
-    const values = Object.keys(record.values);
-    values.forEach(value => {
+    if (valueSet.size === 0) return;
+
+    [...valueSet].sort().forEach(value => {
         const opt = document.createElement("option");
         opt.value = value;
         opt.text = value;

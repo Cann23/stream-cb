@@ -20,7 +20,7 @@ update_db:
     - echo "--- Updating DB ---"
     - export COMMIT_HASH="$CI_COMMIT_SHORT_SHA"
     - chmod +x add_cb.py read_data.py export_data.py
-    - python3 add_cb.py -application "GitLabCI" -region "TestCluster" -value "bandwidth=$RANDOM GB/s" "FP_rate=$RANDOM GF/s" "latency=$RANDOM ms" "runtime=$RANDOM ms"
+    - python3 add_cb.py -application "GitLabCI" -region "TestCluster" -value "bandwidth=$RANDOM GB/s" "FP_rate=$RANDOM GF/s" "latency=$RANDOM ms"
         
   artifacts:
     paths:
