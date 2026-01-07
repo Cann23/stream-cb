@@ -14,6 +14,7 @@ def init_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             application TEXT NOT NULL,
             region TEXT NOT NULL,
+            commit_hash TEXT,
             created_at TEXT NOT NULL
         )
     ''')
@@ -37,8 +38,13 @@ def store_config(config):
     cursor = conn.cursor()  
 
     cursor.execute(
-        "INSERT INTO Config (application, region, created_at) VALUES (?, ?, ?)",
-        (config["application"], config["region"], datetime.now().isoformat())
+        "INSERT INTO Config (application, region, commit_hash, created_at) VALUES (?, ?, ?, ?)",
+        (
+            config["application"],
+            config["region"],
+            config["commit_hash"],
+            datetime.now().isoformat()
+        )
     )
 
     config_id = cursor.lastrowid

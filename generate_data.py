@@ -1,6 +1,7 @@
 import os
 import random
 import sys
+import string
 from db import *
 
 # generate random data
@@ -34,6 +35,7 @@ def generate_random_data(count):
         config = {
             "application": app,
             "region": region,
+            "commit_hash": ''.join(random.choices('abcdef0123456789', k=7)),
             "value": {}
         }
 

@@ -18,9 +18,12 @@ def main():
     init_db()
 
     # initialize the configuration from the environment variables
+    commit_hash = os.getenv("COMMIT_HASH", "unknown")
+    
     config = {
         "application": os.getenv("APPLICATION", "myapp"),
         "region": os.getenv("REGION", "main"),
+        "commit_hash": commit_hash,
         "value": {}
     }
 
@@ -49,6 +52,7 @@ def main():
     # print the configuration
     print("Application: ", config["application"])
     print("Region: ", config["region"])
+    print("Commit Hash: ", config["commit_hash"])
     print("Values: ")
     if config["value"]:
         for key, value in config["value"].items():

@@ -129,7 +129,8 @@ function drawChart() {
         .filter(r => r.application === app && r.region === region)
         .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
 
-    const x = filtered.map(r => createdAtToBase64(r.created_at));
+    //const x = filtered.map(r => createdAtToBase64(r.created_at));
+    const x = filtered.map(r => r.commit_hash);
 
     const parsed = filtered.map(r => {
         const raw = r.values[value];
@@ -163,7 +164,11 @@ function drawChart() {
     // Draw chart
     Plotly.newPlot("chart", [trace], {
         title: `${value} over time — ${app} / ${region}`,
-        xaxis: { title: "Timestamp" },
+        xaxis: {
+            title: "Commit",
+            type: 'category',
+            tickangle: -45,
+        },
         yaxis: { title: `${value} (${canonicalUnit})`, range: [0, yMax] }
     });
 }
