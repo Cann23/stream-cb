@@ -1,3 +1,35 @@
+// SI prefixes
+const SI_PREFIXES = {
+    "k": 1e3,
+    "M": 1e6,
+    "G": 1e9,
+    "T": 1e12,
+    "P": 1e15,
+    "E": 1e18,
+    "Z": 1e21,
+    "Y": 1e24,
+    "m": 1e-3,
+    "u": 1e-6,
+    "n": 1e-9,
+    "p": 1e-12,
+    "f": 1e-15,
+    "a": 1e-18,
+    "z": 1e-21,
+    "y": 1e-24
+};
+
+// IEC prefixes
+const IEC_PREFIXES = {
+    "K": 1024,
+    "M": 1024 ** 2,
+    "G": 1024 ** 3,
+    "T": 1024 ** 4,
+    "P": 1024 ** 5,
+    "E": 1024 ** 6,
+    "Z": 1024 ** 7,
+    "Y": 1024 ** 8
+};
+
 // Default canonical units for each metric type
 const defaultUnits = {
     bandwidth: "GB/s",
