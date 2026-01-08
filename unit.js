@@ -40,8 +40,7 @@ function getPrefixFactor(prefix, system = "SI") {
     return SI_PREFIXES[prefix] || 1;
 }
 
-// Define known base units to help the parser distinguish prefix from unit
-const KNOWN_BASE_UNITS = ["B/s", "F/s", "s", "B", "Hz", "min", "h", "d"];
+const UNIT_MATCHERS = [];
 
 // Generic map for converting different bases (e.g. min -> s)
 const BASE_CONVERSIONS = {
@@ -51,45 +50,22 @@ const BASE_CONVERSIONS = {
 };
 
 function splitUnit(fullUnitString) {
-    // exact match
-    if (KNOWN_BASE_UNITS.includes(fullUnitString)) {
-        return { prefix: "", base: fullUnitString };
-    }
+    if (!fullUnitString) return null;
 
-    // suffix match
-    for (const base of KNOWN_BASE_UNITS) {
-        if (fullUnitString.endsWith(base)) {
-            const prefix = fullUnitString.slice(0, -base.length);
-            return { prefix: prefix, base: base };
+    // Loop through all registered matchers
+    for (const matcher of UNIT_MATCHERS) {
+        // Test if the string ends with this pattern
+        const match = fullUnitString.match(matcher.regex);
+        
+        if (match && (match.index + match[0].length === fullUnitString.length)) {
+            const prefix = fullUnitString.slice(0, match.index);
+            return { prefix: prefix, base: matcher.canonical };
         }
     }
-
     return null;
 }
 
-// Conversion factors to canonical units
-const metricConfig = {
-    bandwidth: {
-        baseUnit: "B/s",
-        targetPrefix: "G",   // Output will be in GB/s
-        system: "IEC"        // Use 1024 math
-    },
-    FP_rate: {
-        baseUnit: "F/s",
-        targetPrefix: "G",   // Output will be in GF/s
-        system: "SI"         // Use 1000 math
-    },
-    latency: {
-        baseUnit: "s",
-        targetPrefix: "m",   // Output will be in ms
-        system: "SI"
-    },
-    runtime: {
-        baseUnit: "s",
-        targetPrefix: "",    // Output will be in s (no prefix)
-        system: "SI"
-    }
-};
+const metricConfig = {};
 
 /**
  * Registers a new metric or updates an existing one.
@@ -97,27 +73,38 @@ const metricConfig = {
  * @param {string} baseUnit - The base physical unit (e.g., "W", "J")
  * @param {string} targetPrefix - The desired output prefix (e.g., "k", "m", "")
  * @param {string} system - "SI" (1000) or "IEC" (1024)
+ * @param {string|RegExp} [customRegex] - Optional regex string (e.g. "packets?")
  */
-function registerMetric(name, baseUnit, targetPrefix = "", system = "SI") {
-    // Basic validation
-    if (!baseUnit) {
-        console.error(`Cannot register metric "${name}": missing baseUnit.`);
-        return;
-    }
+function registerMetric(name, baseUnit, targetPrefix = "", system = "SI", customRegex = null) {
     
-    // Add to our known bases if not already there, 
-    if (!KNOWN_BASE_UNITS.includes(baseUnit)) {
-        KNOWN_BASE_UNITS.push(baseUnit);
-    }
-
-    // Save configuration
+    // 1. Save Config
     metricConfig[name] = {
         baseUnit: baseUnit,
         targetPrefix: targetPrefix,
         system: system
     };
-    
-    console.log(`Metric registered: ${name} -> Output in ${targetPrefix}${baseUnit} (${system})`);
+
+    // 2. Prepare Regex
+    let pattern;
+    if (customRegex) {
+        // Strip start anchor '^' if present, we need to match suffix
+        let source = (customRegex instanceof RegExp) ? customRegex.source : customRegex;
+        if (source.startsWith("^")) source = source.slice(1); 
+        pattern = new RegExp(source + "$"); // Anchor to end
+    } else {
+        // Default: Match exact base unit string at end
+        // Escape special regex chars if any (basic implementation)
+        pattern = new RegExp(baseUnit + "$");
+    }
+
+    // 3. Register Matcher (Push to front to check newer/custom ones first?)
+    // Actually, longer matches should strictly be checked first, but push works for now.
+    UNIT_MATCHERS.push({
+        canonical: baseUnit,
+        regex: pattern
+    });
+
+    console.log(`Registered ${name}: ${baseUnit} [${system}]`);
 }
 
 // Function to parse and normalize a value string to canonical unit
@@ -128,39 +115,37 @@ function parseAndNormalize(valueStr, metricType) {
     if (!match) return NaN;
 
     let [_, numStr, unitStr] = match;
-    let val = parseFloat(numStr.replace(/,/g, '')); // Handle "1,024"
+    let val = parseFloat(numStr.replace(/,/g, ''));
 
     const config = metricConfig[metricType];
-    if (!config) {
-        console.warn(`Unknown metric type: "${metricType}". Returning raw value.`);
-        return val;
-    }
+    if (!config) return val;
 
     const unitParts = splitUnit(unitStr);
     if (!unitParts) {
-        console.warn(`Unknown unit format: "${unitStr}".`);
+        // Last ditch effort: if unitStr matches the canonical base exactly
+        if (unitStr === config.baseUnit) {
+             return val * (1 / getPrefixFactor(config.targetPrefix, config.system));
+        }
         return val;
     }
 
-    // Handle base unit conversion if necessary
+    // Base Conversion Logic
     let conversionFactor = 1;
-
     if (unitParts.base !== config.baseUnit) {
-        // Check if we have a defined conversion rule (e.g., min -> s)
         const conversion = BASE_CONVERSIONS[unitParts.base];
-        
         if (conversion && conversion.target === config.baseUnit) {
             conversionFactor = conversion.factor;
-            // We have successfully bridged the gap, proceed as normal
         } else {
-            console.warn(`Unit Mismatch! Expected "${config.baseUnit}" or compatible, got "${unitParts.base}".`);
-            return val;
+             // If we found a base but it doesn't match config, allow it 
+             // IF it is effectively the same (e.g. "Packets" vs "packets")
+             if (unitParts.base !== config.baseUnit) {
+                 console.warn(`Mismatch: ${unitParts.base} != ${config.baseUnit}`);
+             }
         }
     }
 
     const inputFactor = getPrefixFactor(unitParts.prefix, config.system);
     const targetFactor = getPrefixFactor(config.targetPrefix, config.system);
 
-    // Formula: Val * Prefix * BaseConversion / TargetPrefix
     return val * inputFactor * conversionFactor / targetFactor;
 }

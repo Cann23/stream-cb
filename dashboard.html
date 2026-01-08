@@ -28,27 +28,50 @@ let appSelect, regionSelect, valueSelect;
 
 // --- REGISTER NEW METRICS ---
 
-// 1. Data & Storage
-registerMetric("Bytes",       "B",    "G", "IEC"); // e.g. Memory Used (GB)
-registerMetric("Packets",     "packets",  "M", "SI");  // e.g. Network Packets (Mpkt)
+// ============================================
+// 1. COMPLEX / SPECIFIC UNITS (Register FIRST)
+// ============================================
+registerMetric("bandwidth", "B/s", "G", "IEC", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
 
-// 2. Compute & Operations
-registerMetric("Flops",       "F",    "G", "SI");  // e.g. Compute Operations (GF)
-registerMetric("Cycles",      "cyc",  "G", "SI");  // e.g. CPU Cycles (Gcyc)
-registerMetric("Events",      "events",  "M", "SI");  // e.g. Cache Events (Mevt)
-registerMetric("Requests",    "req",  "k", "SI");  // e.g. HTTP Requests (kreq)
+// FP Rate (Matches F/s or Flops/s)
+// Target: GF/s (SI). 
+// Regex: Matches F/s, flop/s, FLOPS/s
+registerMetric("FP_rate", "F/s", "G", "SI", "([fF][lL]?[oO]?[pP]?[sS]?/[sS])");
 
-// 3. Physics & Environment
-registerMetric("TemperatureC", "degC", "",  "SI");  // e.g. 45 degC
-registerMetric("TemperatureF", "degF", "",  "SI");  // e.g. 110 degF
-registerMetric("Watt",        "W",    "",  "SI");  // e.g. Power (W)
-registerMetric("Joule",       "J",    "",  "SI");  // e.g. Energy (J)
-registerMetric("Frequency",   "Hz",   "G", "SI");  // e.g. CPU Freq (GHz)
-registerMetric("Rotation",    "RPM",  "",  "SI");  // e.g. Fan Speed
+// ============================================
+// 2. STANDARD UNITS
+// ============================================
 
-// 4. Time & Ratios
-registerMetric("Time",        "s",    "",  "SI");  // General time (s)
-registerMetric("Percentage",  "%",    "",  "SI");  // Utilization (%)
+registerMetric("Bytes", "B", "G", "IEC", "([bB][yY]?[tT]?[eE]?[sS]?)");
+registerMetric("Packets", "packets", "M", "SI", "([pP][aA]?[cC]?[kK][eE]?[tT][sS]?|pkt)"); 
+registerMetric("Flops", "FLOPS", "G", "SI", "([fF][lL]?[oO]?[pP]?[sS]?)");
+registerMetric("Cycles", "cycles", "G", "SI", "([cC][yY]?[cC]?[lL]?[eE]?[sS]?)");
+registerMetric("Events", "events", "M", "SI", "([eE][vV]?[eE]?[nN][tT][sS]?|evt)");
+registerMetric("Requests", "requests", "k", "SI", "([rR][eE]?[qQ]?[uU]?[eE]?[sS]?[tT]?[sS]?)");
+
+// Physics
+registerMetric("Watt", "W", "", "SI", "([wW][aA]?[tT]?[tT]?[sS]?)");
+registerMetric("Joule", "J", "", "SI", "([jJ][oO]?[uU]?[lL]?[eE]?[sS]?)");
+registerMetric("Frequency", "Hz", "G", "SI", "([hH][zZ]|[hH][eE][rR][tT][zZ])");registerMetric("Rotation", "RPM", "", "SI", "([rR][oO]?[tT]?[aA]?[tT]?[iI]?[oO]?[nN]|[rR][pP][mM])");
+registerMetric("TemperatureC", "degC", "", "SI", "(deg[cC]|[cC][eE]?[lL]?[sS]?[iI]?[uU]?[sS]?|[cC])");
+registerMetric("TemperatureF", "degF", "", "SI", "(deg[fF]|[fF][aA]?[hH]?[rR]?[eE]?[nN]?[hH]?[eE]?[iI]?[tT]?|[fF])");
+registerMetric("Percentage", "%", "", "SI", "(%|[pP][eE][rR][cC][eE][nN][tT])");
+
+// ============================================
+// 3. TIME & GENERIC UNITS (Register LAST)
+// ============================================
+registerMetric("latency", "s", "m", "SI", "([sS][eE]?[cC]?[oO]?[nN]?[dD]?[sS]?)");
+registerMetric("runtime", "s", "", "SI", "([sS][eE]?[cC]?[oO]?[nN]?[dD]?[sS]?)");
+
+registerMetric("Time", "s", "", "SI", "([sS][eE]?[cC]?[oO]?[nN]?[dD]?[sS]?)");
+// Generic helpers (lowest priority)
+registerMetric("min", "min", "", "SI");
+registerMetric("h", "h", "", "SI");
+registerMetric("d", "d", "", "SI");
+
+
+
+// --- DASHBOARD LOGIC BELOW ---
 
 // Load JSON from local file
 fetch("data.json?ts=" + Date.now(), { cache: "no-store" })

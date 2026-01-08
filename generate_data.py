@@ -16,34 +16,78 @@ def generate_random_data(count):
 
     # possible configuration values
     values_pool = {
-        'bandwidth': ['50 GB/s', '104857600 KB/s', '204800 MB/s', '250 GB/s'],
-        'FP_rate': ['20 GF/s', '50000 MF/s', '100000000 KF/s', '150 GF/s'],
-        'latency': ['10 ms', '0.005 s', '20000 us', '40 ms'],
-        'runtime': ['10.0 s', '20000.0 ms', '0.5 min', '45.0 s'],
+        # --- 1. COMPLEX / SPECIFIC UNITS ---
+        # Bandwidth (Base: B/s, Target: GB/s [IEC])
+        # Testing: "GB/s", "MB/s", mixed case "bytes/s"
+        'bandwidth': ['50 GB/s', '1024 MB/s', '500000 KB/s', '1.5 TB/s'],
 
-        # --- NEW METRICS ---
-        
-        # Storage
-        'Bytes':        ['1024 MB', '4 GB', '512 MiB', '1.5 TB'],
-        
-        # Operations
-        'Flops':        ['500 GF', '2.5 TF', '100 MF'],
-        'Cycles':       ['3 Gcyc', '500 Mcyc', '1.2 Tcyc'],
-        'Requests':     ['5000 req', '2 kreq', '1 Mreq'],
-        'Packets':      ['1000 packets', '50 kpackets', '2 Mpackets'],
-        'Events':       ['500 events', '10 kevents', '1.5 Mevents'],
+        # FP Rate (Base: F/s, Target: GF/s [SI])
+        # Testing: "GFlops/s", "TF/s", "Mflop/s"
+        'FP_rate': ['200 GF/s', '1.2 TF/s', '500 MF/s', '0.5 TFlops/s'],
 
-        # Physics
-        'Watt':         ['250 W', '50 mW', '1.2 kW'],
-        'Joule':        ['500 J', '2 kJ', '500 mJ'],
-        'Frequency':    ['3.5 GHz', '2400 MHz', '800 MHz'],
-        'Rotation':     ['1500 RPM', '2500 RPM', '0 RPM'],
-        'TemperatureC': ['45 degC', '65 degC', '80.5 degC'],
+
+        # --- 2. STANDARD UNITS ---
+        # Bytes (Base: B, Target: GB [IEC])
+        # Testing: "MiB", "GB", "bytes"
+        'Bytes': ['1024 MB', '4 GB', '512 MiB', '204800 KB'],
+
+        # Packets (Base: packets, Target: M [SI])
+        # Testing: "pkt" alias, "Packets" full name, "kpackets" prefix
+        'Packets': ['1000 packets', '50 kpackets', '2 Mpackets', '50000 pkt'],
+
+        # Flops (Base: FLOPS, Target: G [SI])
+        # Testing: "GFLOPS", "TFlops"
+        'Flops': ['500 GFLOPS', '2.5 TFlops', '100 MFLOPS'],
+
+        # Cycles (Base: cycles, Target: G [SI])
+        # Testing: "Gcycles", "Mcyc" abbreviation (if regex allows, otherwise full)
+        'Cycles': ['3 Gcycles', '500 Mcycles', '1.2 Tcycles'],
+
+        # Events (Base: events, Target: M [SI])
+        # Testing: "events", "evt"
+        'Events': ['500 events', '10 kevents', '1.5 Mevents', '5000 evt'],
+
+        # Requests (Base: requests, Target: k [SI])
+        # Testing: "req", "Requests"
+        'Requests': ['5000 req', '2 krequests', '1 Mreq'],
+
+
+        # --- 3. PHYSICS & ENERGY ---
+        # Power (Base: W, Target: W [SI])
+        # Testing: "mW", "kW", "W"
+        'Watt': ['250 W', '5000 mW', '1.2 kW', '0.5 W'],
+
+        # Energy (Base: J, Target: J [SI])
+        # Testing: "J", "kJ"
+        'Joule': ['500 J', '2 kJ', '500 mJ', '0.05 kJ'],
+
+        # Frequency (Base: Hz, Target: GHz [SI])
+        # Testing: "GHz", "MHz"
+        'Frequency': ['3.5 GHz', '2400 MHz', '800 MHz', '4.2 GHz'],
+
+        # Rotation (Base: RPM, Target: RPM [SI])
+        'Rotation': ['1500 RPM', '2500 RPM', '0 RPM', '600 RPM'],
+
+        # Temperature (No prefixes usually)
+        'TemperatureC': ['45 degC', '65 degC', '80.5 degC', '30 C'],
         'TemperatureF': ['110 degF', '150 degF', '90 degF'],
 
-        # General
-        'Time':         ['3600 s', '2 h', '1.5 d', '45 min'],
-        'Percentage':   ['50 %', '99.9 %', '12.5 %']
+
+        # --- 4. TIME & RATIOS ---
+        # Latency (Base: s, Target: ms [SI])
+        # Testing: "ms", "us" (micro), "s"
+        'latency': ['15 ms', '200 us', '0.05 s', '10000 us'],
+
+        # Runtime (Base: s, Target: s [SI])
+        # Testing: "min", "h", "s" (Base Conversions!)
+        'runtime': ['45 s', '1.5 min', '3000 ms', '0.01 h'],
+
+        # Generic Time (Base: s, Target: s [SI])
+        # Testing: "d" (days), "h", "s"
+        'Time': ['3600 s', '2 h', '1.5 d', '45 min'],
+
+        # Percentage (No prefixes)
+        'Percentage': ['50 %', '99.9 %', '12.5 %', '100 %']
     }
 
     values_names = list(values_pool.keys())
