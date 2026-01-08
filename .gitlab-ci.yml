@@ -11,7 +11,7 @@ update_db:
     SLURM_TIMELIMIT: 30
 
   cache:
-    key: "persistent-db-v4"
+    key: "persistent-db-v5"
     paths:
       - config.db
     policy: pull-push
@@ -21,20 +21,21 @@ update_db:
     - export COMMIT_HASH="$CI_COMMIT_SHORT_SHA"
     - chmod +x add_cb.py read_data.py export_data.py
 
-    # generate random arguments
+    # 1. GENERATE RANDOM APP & REGION
+    # This creates a string like: -application app1 -region region3
     - |
-      CMD_ARGS=$(python3 -c '
+      CONTEXT_ARGS=$(python3 -c '
       import random
-      
-      # --- A. Randomize Application and Region ---
       apps = ["app1", "app2", "app3"]
       regions = ["region1", "region2", "region3"]
-      
-      selected_app = random.choice(apps)
-      selected_region = random.choice(regions)
+      print(f"-application {random.choice(apps)} -region {random.choice(regions)}")
+      ')
 
-      # --- B. Randomize Metrics (Your existing pool) ---
-      # Note: No spaces inside the strings "100GB/s" to keep shell parsing safe
+    # 2. GENERATE RANDOM METRICS
+    # This creates the list of key=value pairs for the -value flag
+    - |
+      METRIC_ARGS=$(python3 -c '
+      import random
       pool = [
           f"bandwidth={random.randint(10, 200)}GB/s",
           f"FP_rate={random.randint(100, 500)}GF/s",
@@ -47,22 +48,22 @@ update_db:
           f"TemperatureC={random.randint(30, 80)}degC",
           f"Bytes={random.randint(100, 2000)}MB"
       ]
-
       count = random.randint(2, 7)
-      selected_metrics = random.sample(pool, count)
-      metrics_str = " ".join(selected_metrics)
-
-      # --- C. Output the full CLI argument string ---
-      # This constructs: -application appX -region regionY -value metric1=.. metric2=..
-      print(f"-application {selected_app} -region {selected_region} -value {metrics_str}")
+      print(" ".join(random.sample(pool, count)))
       ')
 
-    - echo "Selected Metrics for this run $CMD_ARGS"
+    - echo "Context, $CONTEXT_ARGS"
+    - echo "Metrics, $METRIC_ARGS"
 
-    # run the script with randomized arguments
-    #- python3 add_cb.py $CMD_ARGS
-    # run the script with fixed arguments for testing
-    - python3 ./add_cb.py -application "MyApp" -region "Test" -value "bandwidth=50 GB/s" "FP_rate=30 GF/s" "latency=10 ms" "runtime=6000 ms"
+    # 3. RUN THE SCRIPT
+    # 1) run the script with specified arguments with random values
+    - python3 add_cb.py -application "GitLabCI" -region "TestCluster" -value $METRIC_ARGS
+
+    # 2) run the script with generated arguments
+    #- python3 add_cb.py $CONTEXT_ARGS -value $METRIC_ARGS
+
+    # 3) run the script with fixed arguments for testing
+    #- python3 ./add_cb.py -application "MyApp" -region "Test" -value "bandwidth=50 GB/s" "FP_rate=30 GF/s" "latency=10 ms" "runtime=6000 ms"
         
   artifacts:
     paths:
