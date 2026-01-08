@@ -2,6 +2,7 @@
 
 import argparse
 import os
+import re
 from db import init_db, store_config
 
 # parse the value argument
@@ -47,6 +48,9 @@ def main():
         config["region"] = args.region
     if args.value:
         for key, value in args.value:
+            # Example: "165GB/s" -> "165 GB/s"
+            if re.search(r'\d[a-zA-Z]', value):
+                value = re.sub(r'(\d)([a-zA-Z])', r'\1 \2', value)
             config["value"][key] = value
 
     # print the configuration
