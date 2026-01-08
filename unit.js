@@ -20,56 +20,74 @@ const SI_PREFIXES = {
 
 // IEC prefixes
 const IEC_PREFIXES = {
-    "K": 1024,
-    "M": 1024 ** 2,
-    "G": 1024 ** 3,
-    "T": 1024 ** 4,
-    "P": 1024 ** 5,
-    "E": 1024 ** 6,
-    "Z": 1024 ** 7,
-    "Y": 1024 ** 8
+    "K": 1024,          "Ki": 1024,
+    "M": 1024 ** 2,     "Mi": 1024 ** 2,
+    "G": 1024 ** 3,     "Gi": 1024 ** 3,
+    "T": 1024 ** 4,     "Ti": 1024 ** 4,
+    "P": 1024 ** 5,     "Pi": 1024 ** 5,
+    "E": 1024 ** 6,     "Ei": 1024 ** 6,
+    "Z": 1024 ** 7,     "Zi": 1024 ** 7,
+    "Y": 1024 ** 8,     "Yi": 1024 ** 8
 };
 
-// Default canonical units for each metric type
-const defaultUnits = {
-    bandwidth: {unit : "GB/s", system : "IEC"},
-    FP_rate: {unit : "GF/s", system : "SI"},
-    latency: {unit : "ms", system : "SI"},
-    runtime: {unit : "s", system : "SI"}
+// getting prefix factor
+function getPrefixFactor(prefix, system = "SI") {
+    if (!prefix) return 1;
+
+    if (system === "IEC") {
+        return IEC_PREFIXES[prefix] || 1;
+    }
+    return SI_PREFIXES[prefix] || 1;
+}
+
+// Define known base units to help the parser distinguish prefix from unit
+const KNOWN_BASE_UNITS = ["B/s", "F/s", "s", "B", "Hz", "min", "h", "d"];
+
+// Generic map for converting different bases (e.g. min -> s)
+const BASE_CONVERSIONS = {
+    "min": { target: "s", factor: 60 },
+    "h":   { target: "s", factor: 3600 },
+    "d":   { target: "s", factor: 86400 }
 };
 
-// split unit into prefix and base unit
-function splitUnit(unit) {
-    const match = unit.match(/^([a-zA-Z]?)(.+)$/);
-    if (!match) return null;
+function splitUnit(fullUnitString) {
+    // exact match
+    if (KNOWN_BASE_UNITS.includes(fullUnitString)) {
+        return { prefix: "", base: fullUnitString };
+    }
 
-    return {
-        prefix: match[1],
-        base: match[2]
-    };
+    // suffix match
+    for (const base of KNOWN_BASE_UNITS) {
+        if (fullUnitString.endsWith(base)) {
+            const prefix = fullUnitString.slice(0, -base.length);
+            return { prefix: prefix, base: base };
+        }
+    }
+
+    return null;
 }
 
 // Conversion factors to canonical units
-const unitConversions = {
+const metricConfig = {
     bandwidth: {
-        "GB/s": 1,
-        "MB/s": 1 / 1024,
-        "KB/s": 1 / (1024*1024)
+        baseUnit: "B/s",
+        targetPrefix: "G",   // Output will be in GB/s
+        system: "IEC"        // Use 1024 math
     },
     FP_rate: {
-        "GF/s": 1,
-        "MF/s": 1 / 1000,
-        "KF/s": 1 / 1000000
+        baseUnit: "F/s",
+        targetPrefix: "G",   // Output will be in GF/s
+        system: "SI"         // Use 1000 math
     },
     latency: {
-        "s": 1000, // 1 s = 1000 ms
-        "ms": 1,
-        "us": 0.001
+        baseUnit: "s",
+        targetPrefix: "m",   // Output will be in ms
+        system: "SI"
     },
     runtime: {
-        "s": 1,
-        "ms": 0.001,
-        "min": 60
+        baseUnit: "s",
+        targetPrefix: "",    // Output will be in s (no prefix)
+        system: "SI"
     }
 };
 
@@ -77,19 +95,43 @@ const unitConversions = {
 function parseAndNormalize(valueStr, metricType) {
     if (!valueStr) return NaN;
 
-    // Trim spaces and match number + unit robustly
-    const match = String(valueStr).trim().match(/^([\d.,]+)\s*([a-zA-Z]+\/?[a-zA-Z]*)$/);
+    const match = String(valueStr).trim().match(/^([\d.,]+)\s*(\S+)$/);
     if (!match) return NaN;
 
-    let [_, numStr, unit] = match;
-    let num = parseFloat(numStr.replace(/,/g, '')); // remove commas
+    let [_, numStr, unitStr] = match;
+    let val = parseFloat(numStr.replace(/,/g, '')); // Handle "1,024"
 
-    const factor = unitConversions[metricType]?.[unit];
-    if (factor === undefined) {
-        console.warn(`Unknown unit "${unit}" for metric "${metricType}", using as-is`);
-        return num;
+    const config = metricConfig[metricType];
+    if (!config) {
+        console.warn(`Unknown metric type: "${metricType}". Returning raw value.`);
+        return val;
     }
 
-    return num * factor;
-}
+    const unitParts = splitUnit(unitStr);
+    if (!unitParts) {
+        console.warn(`Unknown unit format: "${unitStr}".`);
+        return val;
+    }
 
+    // Handle base unit conversion if necessary
+    let conversionFactor = 1;
+
+    if (unitParts.base !== config.baseUnit) {
+        // Check if we have a defined conversion rule (e.g., min -> s)
+        const conversion = BASE_CONVERSIONS[unitParts.base];
+        
+        if (conversion && conversion.target === config.baseUnit) {
+            conversionFactor = conversion.factor;
+            // We have successfully bridged the gap, proceed as normal
+        } else {
+            console.warn(`Unit Mismatch! Expected "${config.baseUnit}" or compatible, got "${unitParts.base}".`);
+            return val;
+        }
+    }
+
+    const inputFactor = getPrefixFactor(unitParts.prefix, config.system);
+    const targetFactor = getPrefixFactor(config.targetPrefix, config.system);
+
+    // Formula: Val * Prefix * BaseConversion / TargetPrefix
+    return val * inputFactor * conversionFactor / targetFactor;
+}

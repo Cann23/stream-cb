@@ -113,13 +113,6 @@ function updateValues() {
     });
 }
 
-function createdAtToBase64(str) {
-    const sliceStr = str.slice(-6); // last 6 chars, 6 bytes
-    const base64 = window.btoa(sliceStr); // base64 encode
-
-    return base64; // Remove '=' padding
-}
-
 function drawChart() {
     const app = appSelect.value;
     const region = regionSelect.value;
@@ -132,24 +125,35 @@ function drawChart() {
         .filter(r => r.application === app && r.region === region)
         .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
 
-    //const x = filtered.map(r => createdAtToBase64(r.created_at));
     const x = filtered.map(r => r.commit_hash);
 
     const parsed = filtered.map(r => {
         const raw = r.values[value];
         if (!raw) return { num: NaN, rawUnit: "" };
-        const normalized = parseAndNormalize(raw, value); // units.js function
+        
+        // This function handles the conversion using the config in unit.js
+        const normalized = parseAndNormalize(raw, value); 
         return { num: normalized, rawUnit: raw };
     });
 
     const y = parsed.map(p => p.num).filter(n => !isNaN(n));
     if (y.length === 0) return; // nothing to plot
 
-    // Canonical unit for axis
-    const canonicalUnit = defaultUnits[value] || "";
+    // Determine Unit Label
+    let unitLabel = "";
+    // Check if the metric exists in the config from unit.js
+    if (typeof metricConfig !== 'undefined' && metricConfig[value]) {
+        const config = metricConfig[value];
+        // Combine prefix + base. Example: "G" + "B/s" = "GB/s"
+        unitLabel = config.targetPrefix + config.baseUnit;
+    } else {
+        // Fallback if metric is not in config
+        unitLabel = "raw"; 
+    }
+    // ---------------------------------------------
 
-    // Force y-axis to start from zero
-    const yMax = Math.max(...y) * 1.1; // add 10% padding on top
+    // Force y-axis to start from zero with some padding
+    const yMax = Math.max(...y) * 1.1; 
 
     // Hover text shows only original value
     const hoverText = parsed.map(p => p.rawUnit || "N/A");
@@ -172,7 +176,10 @@ function drawChart() {
             type: 'category',
             tickangle: -45,
         },
-        yaxis: { title: `${value} (${canonicalUnit})`, range: [0, yMax] }
+        yaxis: { 
+            title: `${value} (${unitLabel})`, 
+            range: [0, yMax] 
+        }
     });
 }
 
