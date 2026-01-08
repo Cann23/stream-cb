@@ -91,6 +91,35 @@ const metricConfig = {
     }
 };
 
+/**
+ * Registers a new metric or updates an existing one.
+ * @param {string} name - The metric key (e.g., "Power", "Energy")
+ * @param {string} baseUnit - The base physical unit (e.g., "W", "J")
+ * @param {string} targetPrefix - The desired output prefix (e.g., "k", "m", "")
+ * @param {string} system - "SI" (1000) or "IEC" (1024)
+ */
+function registerMetric(name, baseUnit, targetPrefix = "", system = "SI") {
+    // Basic validation
+    if (!baseUnit) {
+        console.error(`Cannot register metric "${name}": missing baseUnit.`);
+        return;
+    }
+    
+    // Add to our known bases if not already there, 
+    if (!KNOWN_BASE_UNITS.includes(baseUnit)) {
+        KNOWN_BASE_UNITS.push(baseUnit);
+    }
+
+    // Save configuration
+    metricConfig[name] = {
+        baseUnit: baseUnit,
+        targetPrefix: targetPrefix,
+        system: system
+    };
+    
+    console.log(`Metric registered: ${name} -> Output in ${targetPrefix}${baseUnit} (${system})`);
+}
+
 // Function to parse and normalize a value string to canonical unit
 function parseAndNormalize(valueStr, metricType) {
     if (!valueStr) return NaN;
