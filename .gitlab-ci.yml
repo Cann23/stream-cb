@@ -48,7 +48,7 @@ update_db:
           f"TemperatureC={random.randint(30, 80)}degC",
           f"Bytes={random.randint(100, 2000)}MB"
       ]
-      count = random.randint(2, 10)
+      count = random.randint(10, 10)
       print(" ".join(random.sample(pool, count)))
       ')
 
