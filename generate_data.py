@@ -1,7 +1,6 @@
 import os
 import random
 import sys
-import string
 from db import *
 
 # generate random data
