@@ -38,6 +38,17 @@ const defaultUnits = {
     runtime: {unit : "s", system : "SI"}
 };
 
+// split unit into prefix and base unit
+function splitUnit(unit) {
+    const match = unit.match(/^([a-zA-Z]?)(.+)$/);
+    if (!match) return null;
+
+    return {
+        prefix: match[1],
+        base: match[2]
+    };
+}
+
 // Conversion factors to canonical units
 const unitConversions = {
     bandwidth: {
