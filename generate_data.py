@@ -25,7 +25,6 @@ def generate_random_data(count):
         # Testing: "GFlops/s", "TF/s", "Mflop/s"
         'FP_rate': ['200 GF/s', '1.2 TF/s', '500 MF/s', '0.5 TFlops/s'],
 
-
         # --- 2. STANDARD UNITS ---
         # Bytes (Base: B, Target: GB [IEC])
         # Testing: "MiB", "GB", "bytes"
