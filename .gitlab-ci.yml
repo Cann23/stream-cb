@@ -59,8 +59,10 @@ update_db:
 
     - echo "Selected Metrics for this run $CMD_ARGS"
 
-    # run the script
-    - python3 add_cb.py $CMD_ARGS
+    # run the script with randomized arguments
+    #- python3 add_cb.py $CMD_ARGS
+    # run the script with fixed arguments for testing
+    - python3 ./add_cb.py -application "MyApp" -region "Test" -value "bandwidth=50 GB/s" "FP_rate=30 GF/s" "latency=10 ms" "runtime=6000 ms"
         
   artifacts:
     paths:
