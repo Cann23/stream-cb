@@ -26,6 +26,30 @@
 let rawData = [];
 let appSelect, regionSelect, valueSelect;
 
+// --- REGISTER NEW METRICS ---
+
+// 1. Data & Storage
+registerMetric("Bytes",       "B",    "G", "IEC"); // e.g. Memory Used (GB)
+registerMetric("Packets",     "packets",  "M", "SI");  // e.g. Network Packets (Mpkt)
+
+// 2. Compute & Operations
+registerMetric("Flops",       "F",    "G", "SI");  // e.g. Compute Operations (GF)
+registerMetric("Cycles",      "cyc",  "G", "SI");  // e.g. CPU Cycles (Gcyc)
+registerMetric("Events",      "events",  "M", "SI");  // e.g. Cache Events (Mevt)
+registerMetric("Requests",    "req",  "k", "SI");  // e.g. HTTP Requests (kreq)
+
+// 3. Physics & Environment
+registerMetric("TemperatureC", "degC", "",  "SI");  // e.g. 45 degC
+registerMetric("TemperatureF", "degF", "",  "SI");  // e.g. 110 degF
+registerMetric("Watt",        "W",    "",  "SI");  // e.g. Power (W)
+registerMetric("Joule",       "J",    "",  "SI");  // e.g. Energy (J)
+registerMetric("Frequency",   "Hz",   "G", "SI");  // e.g. CPU Freq (GHz)
+registerMetric("Rotation",    "RPM",  "",  "SI");  // e.g. Fan Speed
+
+// 4. Time & Ratios
+registerMetric("Time",        "s",    "",  "SI");  // General time (s)
+registerMetric("Percentage",  "%",    "",  "SI");  // Utilization (%)
+
 // Load JSON from local file
 fetch("data.json?ts=" + Date.now(), { cache: "no-store" })
     .then(res => res.json())
