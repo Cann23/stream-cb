@@ -11,7 +11,7 @@ update_db:
     SLURM_TIMELIMIT: 30
 
   cache:
-    key: "persistent-db-v3"
+    key: "persistent-db-v4"
     paths:
       - config.db
     policy: pull-push
@@ -23,10 +23,18 @@ update_db:
 
     # generate random arguments
     - |
-      METRIC_ARGS=$(python3 -c '
+      CMD_ARGS=$(python3 -c '
       import random
       
-      # Define your pool of possible metrics with random ranges
+      # --- A. Randomize Application and Region ---
+      apps = ["app1", "app2", "app3"]
+      regions = ["region1", "region2", "region3"]
+      
+      selected_app = random.choice(apps)
+      selected_region = random.choice(regions)
+
+      # --- B. Randomize Metrics (Your existing pool) ---
+      # Note: No spaces inside the strings "100GB/s" to keep shell parsing safe
       pool = [
           f"bandwidth={random.randint(10, 200)}GB/s",
           f"FP_rate={random.randint(100, 500)}GF/s",
@@ -40,18 +48,19 @@ update_db:
           f"Bytes={random.randint(100, 2000)}MB"
       ]
 
-      # Pick a random number of metrics (e.g., between 2 and 7)
       count = random.randint(2, 7)
-      selected = random.sample(pool, count)
+      selected_metrics = random.sample(pool, count)
+      metrics_str = " ".join(selected_metrics)
 
-      # Print them joined by spaces so bash sees them as arguments
-      print(" ".join(selected))
+      # --- C. Output the full CLI argument string ---
+      # This constructs: -application appX -region regionY -value metric1=.. metric2=..
+      print(f"-application {selected_app} -region {selected_region} -value {metrics_str}")
       ')
 
-    - echo "Selected Metrics for this run $METRIC_ARGS"
+    - echo "Selected Metrics for this run $CMD_ARGS"
 
     # run the script
-    - python3 add_cb.py -application "GitLabCI" -region "TestCluster" -value $METRIC_ARGS
+    - python3 add_cb.py $CMD_ARGS
         
   artifacts:
     paths:
