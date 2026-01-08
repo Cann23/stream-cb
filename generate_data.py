@@ -50,7 +50,6 @@ def generate_random_data(count):
         # Testing: "req", "Requests"
         'Requests': ['5000 req', '2 krequests', '1 Mreq'],
 
-
         # --- 3. PHYSICS & ENERGY ---
         # Power (Base: W, Target: W [SI])
         # Testing: "mW", "kW", "W"
@@ -70,7 +69,6 @@ def generate_random_data(count):
         # Temperature (No prefixes usually)
         'TemperatureC': ['45 degC', '65 degC', '80.5 degC', '30 C'],
         'TemperatureF': ['110 degF', '150 degF', '90 degF'],
-
 
         # --- 4. TIME & RATIOS ---
         # Latency (Base: s, Target: ms [SI])
