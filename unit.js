@@ -32,10 +32,10 @@ const IEC_PREFIXES = {
 
 // Default canonical units for each metric type
 const defaultUnits = {
-    bandwidth: "GB/s",
-    FP_rate: "GF/s",
-    latency: "ms",
-    runtime: "s"
+    bandwidth: {unit : "GB/s", system : "IEC"},
+    FP_rate: {unit : "GF/s", system : "SI"},
+    latency: {unit : "ms", system : "SI"},
+    runtime: {unit : "s", system : "SI"}
 };
 
 // Conversion factors to canonical units
