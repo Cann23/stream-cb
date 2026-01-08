@@ -11,7 +11,7 @@ update_db:
     SLURM_TIMELIMIT: 30
 
   cache:
-    key: "persistent-db-v5"
+    key: "persistent-db-v6"
     paths:
       - config.db
     policy: pull-push
