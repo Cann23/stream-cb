@@ -82,7 +82,7 @@ def generate_random_data(count):
         # Generic Time (Base: s, Target: s [SI])
         # Testing: "d" (days), "h", "s"
         'Time': ['3600 s', '2 h', '1.5 d', '45 min'],
-
+ 
         # Percentage (No prefixes)
         'Percentage': ['50 %', '99.9 %', '12.5 %', '100 %']
     }
