@@ -28,16 +28,16 @@ update_db:
       
       # Define your pool of possible metrics with random ranges
       pool = [
-          f"bandwidth={random.randint(10, 200)} GB/s",
-          f"FP_rate={random.randint(100, 500)} GF/s",
-          f"latency={random.randint(1, 50)} ms",
-          f"runtime={random.randint(10, 100)} s",
-          f"Watt={random.randint(50, 300)} W",
-          f"Packets={random.randint(1000, 50000)} packets",
-          f"Cycles={random.randint(1, 5)} Gcycles",
-          f"Frequency={random.randint(1, 4)} GHz",
-          f"TemperatureC={random.randint(30, 80)} degC",
-          f"Bytes={random.randint(100, 2000)} MB"
+          f"bandwidth={random.randint(10, 200)}GB/s",
+          f"FP_rate={random.randint(100, 500)}GF/s",
+          f"latency={random.randint(1, 50)}ms",
+          f"runtime={random.randint(10, 100)}s",
+          f"Watt={random.randint(50, 300)}W",
+          f"Packets={random.randint(1000, 50000)}packets",
+          f"Cycles={random.randint(1, 5)}Gcycles",
+          f"Frequency={random.randint(1, 4)}GHz",
+          f"TemperatureC={random.randint(30, 80)}degC",
+          f"Bytes={random.randint(100, 2000)}MB"
       ]
 
       # Pick a random number of metrics (e.g., between 2 and 7)
