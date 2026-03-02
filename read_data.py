@@ -1,5 +1,6 @@
 from db import get_all_configs, get_config_values
 
+# print database in console
 def print_data():
     configs = get_all_configs()
 
