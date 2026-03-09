@@ -1,4 +1,4 @@
-# test-cb
+# stream-cb
 
 ## User supplies numbers to CB tool
 ./add_cb.py -application "MyApp" -region "Test" -value "bandwidth=50 GB/s" "FP_rate=30 GF/s" "latency=10 ms" "runtime=6000 ms"
