@@ -1,7 +1,7 @@
 # STREAM benchmark
 
 ## User supplies numbers to CB tool
-./add_cb.py -application "MyApp" -region "Test" -value "bandwidth=50 GB/s" "FP_rate=30 GF/s" "latency=10 ms" "runtime=6000 ms"
+./add_cb.py -application "STREAM" -region "TestCluster" -value "Copy=23526.3MB/s Scale=17374.0MB/s Add=19743.3MB/s Triad=19625.5MB/s"
 
 ## Read data from storage
 python read_data.py
@@ -21,7 +21,7 @@ Step 2 Verify DB Content
 
 ## RUN Options
 # 1- run the script with specified arguments with random values
-- python3 add_cb.py -application "GitLabCI" -region "TestCluster" -value $METRIC_ARGS
+- python3 add_cb.py -application "STREAM" -region "TestCluster" -value $METRIC_ARGS
 
 # 2- run the script with generated arguments
 #- python3 add_cb.py $CONTEXT_ARGS -value $METRIC_ARGS

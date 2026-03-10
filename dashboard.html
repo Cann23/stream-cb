@@ -70,6 +70,14 @@ registerMetric("h", "h", "", "SI");
 registerMetric("d", "d", "", "SI");
 
 
+// ============================================
+// 4. STREAM METRICS
+// ============================================
+
+registerMetric("Copy", "B/s", "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
+registerMetric("Scale", "B/s", "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
+registerMetric("Add", "B/s", "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
+registerMetric("Triad", "B/s", "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
 
 // --- DASHBOARD LOGIC BELOW ---
 
@@ -172,7 +180,7 @@ function drawChart() {
         .filter(r => r.application === app && r.region === region)
         .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
 
-    const x = filtered.map(r => r.commit_hash);
+    const x = filtered.map((_, i) => i + 1);
 
     const parsed = filtered.map(r => {
         const raw = r.values[value];
@@ -203,8 +211,12 @@ function drawChart() {
     const yMax = Math.max(...y) * 1.1; 
 
     // Hover text shows only original value
-    const hoverText = parsed.map(p => p.rawUnit || "N/A");
-    
+    //const hoverText = parsed.map(p => p.rawUnit || "N/A");
+    const hoverText = filtered.map((r, i) => 
+    `Run ${i+1}<br>${r.created_at}<br>${parsed[i].rawUnit}`
+    );
+
+
     // Plotly trace
     const trace = {
         x: x,
@@ -212,14 +224,14 @@ function drawChart() {
         mode: 'lines+markers',
         name: value,
         text: hoverText,
-        hovertemplate: '%{x}<br>%{text}<extra></extra>'
+        hovertemplate: '%{text}<extra></extra>'
     };
 
     // Draw chart
     Plotly.newPlot("chart", [trace], {
         title: `${value} over time — ${app} / ${region}`,
         xaxis: {
-            title: "Commit",
+            title: "Run #",
             type: 'category',
             tickangle: -45,
         },

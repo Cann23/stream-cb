@@ -1,3 +1,8 @@
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - when: never
+
 stages:
   - update
   - report
@@ -11,63 +16,37 @@ update_db:
     SLURM_TIMELIMIT: 30
 
   cache:
-    key: "persistent-db-v6"
+    key: "persistent-db-v1.0"
     paths:
       - config.db
     policy: pull-push
 
   script:
-    - echo "--- Updating DB ---"
-    - export COMMIT_HASH="$CI_COMMIT_SHORT_SHA"
-    - chmod +x add_cb.py read_data.py export_data.py
+    - echo "--- Updating DB with STREAM benchmark ---"
+    - chmod +x add_cb.py read_data.py export_data.py parse_stream.py
 
-    # 1. GENERATE RANDOM APP & REGION
-    # This creates a string like: -application app1 -region region3
-    - |
-      CONTEXT_ARGS=$(python3 -c '
-      import random
-      apps = ["app1", "app2", "app3"]
-      regions = ["region1", "region2", "region3"]
-      print(f"-application {random.choice(apps)} -region {random.choice(regions)}")
-      ')
+    # Build STREAM
+    - echo "--- Compiling STREAM ---"
+    - gcc -O3 -fopenmp stream/stream.c -o stream/stream-exec
 
-    # 2. GENERATE RANDOM METRICS
-    # This creates the list of key=value pairs for the -value flag
-    - |
-      METRIC_ARGS=$(python3 -c '
-      import random
-      pool = [
-          f"bandwidth={random.randint(10, 200)}GB/s",
-          f"FP_rate={random.randint(100, 500)}GF/s",
-          f"latency={random.randint(1, 50)}ms",
-          f"runtime={random.randint(10, 100)}s",
-          f"Watt={random.randint(50, 300)}W",
-          f"Packets={random.randint(1000, 50000)}packets",
-          f"Cycles={random.randint(1, 5)}Gcycles",
-          f"Frequency={random.randint(1, 4)}GHz",
-          f"TemperatureC={random.randint(30, 80)}degC",
-          f"Bytes={random.randint(100, 2000)}MB"
-      ]
-      count = random.randint(2, 7)
-      print(" ".join(random.sample(pool, count)))
-      ')
+    # Run STREAM benchmark
+    - echo "--- Running STREAM ---"
+    - ./stream/stream-exec > stream/stream.log
+    
+    # Parse STREAM output
+    - echo "--- Parsing STREAM results ---"
+    - METRIC_ARGS=$(python3 parse_stream.py stream/stream.log)
 
-    - echo "Context, $CONTEXT_ARGS"
-    - echo "Metrics, $METRIC_ARGS"
+    - echo "Metrics:"
+    - echo "$METRIC_ARGS"
 
-    # 3. RUN THE SCRIPT
-    # 1) run the script with specified arguments with random values
-    - python3 add_cb.py -application "GitLabCI" -region "TestCluster" -value $METRIC_ARGS
-
-    # 2) run the script with generated arguments
-    #- python3 add_cb.py $CONTEXT_ARGS -value $METRIC_ARGS
-
-    # 3) run the script with fixed arguments for testing
-    #- python3 ./add_cb.py -application "MyApp" -region "Test" -value "bandwidth=50 GB/s" "FP_rate=30 GF/s" "latency=10 ms" "runtime=6000 ms"
+    # Insert results into DB
+    - python3 add_cb.py -application "STREAM" -region "TestCluster" -value $METRIC_ARGS
         
   artifacts:
     paths:
       - config.db
+      - stream/stream.log
 
 generate_dashboard:
   stage: report
@@ -77,7 +56,7 @@ generate_dashboard:
     - testcluster
 
   cache:
-    key: "persistent-db-v1"
+    key: "persistent-db-v1.0"
     paths:
       - config.db
     policy: pull # only pull to avoid overwriting
