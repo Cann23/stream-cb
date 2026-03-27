@@ -3,6 +3,7 @@
 import argparse
 import os
 import re
+import socket
 from db import init_db, store_config
 
 # parse the value argument
@@ -18,11 +19,14 @@ def main():
     # initialize the database
     init_db()
 
+    default_host = socket.gethostname().split(".")[0]
+
     # initialize the configuration from the environment variables
     commit_hash = os.getenv("COMMIT_HASH", "unknown")
     
     config = {
         "application": os.getenv("APPLICATION", "myapp"),
+        "host": os.getenv("HOST", default_host),
         "region": os.getenv("REGION", "main"),
         "commit_hash": commit_hash,
         "value": {}
@@ -33,6 +37,7 @@ def main():
 
     parser.add_argument('-application', help='Application name')
     parser.add_argument('-region', help='Region name')
+    parser.add_argument('-host', help='Host name')
     parser.add_argument(
         '-value',
         nargs='+',
@@ -46,6 +51,8 @@ def main():
         config["application"] = args.application
     if args.region:
         config["region"] = args.region
+    if args.host:
+        config["host"] = args.host
     if args.value:
         for key, value in args.value:
             # Example: "165GB/s" -> "165 GB/s"
@@ -55,6 +62,7 @@ def main():
 
     # print the configuration
     print("Application: ", config["application"])
+    print("Host: ", config["host"])
     print("Region: ", config["region"])
     print("Commit Hash: ", config["commit_hash"])
     print("Values: ")

@@ -1,1 +1,30 @@
-[]
+[
+  {
+    "id": 1,
+    "application": "STREAM",
+    "host": "host2",
+    "region": "TestCluster",
+    "commit_hash": "unknown",
+    "created_at": "2026-03-27T17:01:40.885436",
+    "values": {
+      "Copy": "22526.3 MB/s",
+      "Scale": "12374.0 MB/s",
+      "Add": "12743.3 MB/s",
+      "Triad": "29625.5 MB/s"
+    }
+  },
+  {
+    "id": 2,
+    "application": "STREAM",
+    "host": "host2",
+    "region": "TestCluster",
+    "commit_hash": "unknown",
+    "created_at": "2026-03-27T17:01:59.792548",
+    "values": {
+      "Copy": "23526.3 MB/s",
+      "Scale": "14374.0 MB/s",
+      "Add": "13743.3 MB/s",
+      "Triad": "28625.5 MB/s"
+    }
+  }
+]

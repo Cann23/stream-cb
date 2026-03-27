@@ -15,6 +15,9 @@
 <label>Application:</label>
 <select id="appSelect"></select>
 
+<label>Host:</label>
+<select id="hostSelect"></select> 
+
 <label>Region:</label>
 <select id="regionSelect"></select>
 
@@ -24,7 +27,7 @@
 
 <script>
 let rawData = [];
-let appSelect, regionSelect, valueSelect;
+let appSelect, hostSelect, regionSelect, valueSelect;
 
 // --- REGISTER NEW METRICS ---
 
@@ -91,6 +94,7 @@ fetch("data.json?ts=" + Date.now(), { cache: "no-store" })
 
 function initDropdowns() {
     appSelect = document.getElementById("appSelect");
+    hostSelect = document.getElementById("hostSelect");
     regionSelect = document.getElementById("regionSelect");
     valueSelect = document.getElementById("valueSelect");
     // Fill Application dropdown
@@ -104,6 +108,13 @@ function initDropdowns() {
 
     // When application changes → load regions
     appSelect.onchange = () => {
+        updateHosts(); 
+        updateRegions();
+        updateValues();
+        drawChart();
+    };
+
+    hostSelect.onchange = () => {
         updateRegions();
         updateValues();
         drawChart();
@@ -116,20 +127,38 @@ function initDropdowns() {
 
     valueSelect.onchange = () => drawChart();
     // Initialize everything
+    updateHosts();
     updateRegions();
     updateValues();
     drawChart();
 }
 
+function updateHosts() {
+    const app = appSelect.value;
+    hostSelect.innerHTML = "";
+    const hosts = [...new Set(
+        rawData
+            .filter(r => r.application === app)
+            .map(r => r.host)
+    )];
+    hosts.forEach(host => {
+        const opt = document.createElement("option");
+        opt.value = host;
+        opt.text = host;
+        hostSelect.appendChild(opt);
+    });
+}
+
 function updateRegions() {
     const app = appSelect.value;
+    const host = hostSelect.value;
     const regionSelect = document.getElementById("regionSelect");
     regionSelect.innerHTML = "";
 
     const regions = [
         ...new Set(
             rawData
-              .filter(r => r.application === app)
+              .filter(r => r.application === app && r.host === host)
               .map(r => r.region)
         )
     ];
@@ -144,6 +173,7 @@ function updateRegions() {
 
 function updateValues() {
     const app = appSelect.value;
+    const host = hostSelect.value;
     const region = regionSelect.value;
 
     const valueSelect = document.getElementById("valueSelect");
@@ -153,7 +183,7 @@ function updateValues() {
     const valueSet = new Set();
 
     rawData
-        .filter(r => r.application === app && r.region === region)
+        .filter(r => r.application === app && r.host === host && r.region === region)
         .forEach(r => {
             Object.keys(r.values || {}).forEach(k => valueSet.add(k));
         });
@@ -170,6 +200,7 @@ function updateValues() {
 
 function drawChart() {
     const app = appSelect.value;
+    const host = hostSelect.value;
     const region = regionSelect.value;
     const value = valueSelect.value;
 
@@ -177,7 +208,7 @@ function drawChart() {
 
     // Filter rows
     const filtered = rawData
-        .filter(r => r.application === app && r.region === region)
+        .filter(r => r.application === app && r.host === host && r.region === region)
         .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
 
     const x = filtered.map((_, i) => i + 1);
@@ -229,7 +260,7 @@ function drawChart() {
 
     // Draw chart
     Plotly.newPlot("chart", [trace], {
-        title: `${value} over time — ${app} / ${region}`,
+        title: `${value} over time — ${app} / ${host} / ${region}`,
         xaxis: {
             title: "Run #",
             type: 'category',

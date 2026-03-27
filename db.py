@@ -13,6 +13,7 @@ def init_db():
         CREATE TABLE IF NOT EXISTS Config (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             application TEXT NOT NULL,
+            host TEXT NOT NULL,
             region TEXT NOT NULL,
             commit_hash TEXT,
             created_at TEXT NOT NULL
@@ -38,9 +39,10 @@ def store_config(config):
     cursor = conn.cursor()  
 
     cursor.execute(
-        "INSERT INTO Config (application, region, commit_hash, created_at) VALUES (?, ?, ?, ?)",
+        "INSERT INTO Config (application, host, region, commit_hash, created_at) VALUES (?, ?, ?, ?, ?)",
         (
             config["application"],
+            config["host"],
             config["region"],
             config["commit_hash"],
             datetime.now().isoformat()
@@ -64,7 +66,7 @@ def get_all_configs():
     conn = sqlite3.connect(DB_FILE)
     cursor = conn.cursor()
 
-    cursor.execute("SELECT id, application, region FROM Config")
+    cursor.execute("SELECT id, application, host, region FROM Config")
     configs = cursor.fetchall()
 
     conn.close()

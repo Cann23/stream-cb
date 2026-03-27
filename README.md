@@ -1,7 +1,7 @@
 # STREAM benchmark
 
 ## User supplies numbers to CB tool
-./add_cb.py -application "STREAM" -region "TestCluster" -value "Copy=23526.3MB/s Scale=17374.0MB/s Add=19743.3MB/s Triad=19625.5MB/s"
+./add_cb.py -application "STREAM" -region "TestCluster" -value "Copy=23526.3MB/s" "Scale=17374.0MB/s" "Add=19743.3MB/s" "Triad=19625.5MB/s"
 
 ## Read data from storage
 python read_data.py
@@ -27,4 +27,4 @@ Step 2 Verify DB Content
 #- python3 add_cb.py $CONTEXT_ARGS -value $METRIC_ARGS
 
 # 3- run the script with fixed arguments for testing
-#- python3 ./add_cb.py -application "MyApp" -region "Test" -value "bandwidth=50 GB/s" "FP_rate=30 GF/s" "latency=10 ms" "runtime=6000 ms"
+#- python3 ./add_cb.py -application "STREAM" -region "TestCluster" -value "Copy=23526.3MB/s" "Scale=17374.0MB/s" "Add=19743.3MB/s" "Triad=19625.5MB/s"
