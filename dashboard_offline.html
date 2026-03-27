@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Benchmark Dashboard</title>
+    <script>
+// SI prefixes
+const SI_PREFIXES = {
+    "k": 1e3,
+    "M": 1e6,
+    "G": 1e9,
+    "T": 1e12,
+    "P": 1e15,
+    "E": 1e18,
+    "Z": 1e21,
+    "Y": 1e24,
+    "m": 1e-3,
+    "u": 1e-6,
+    "n": 1e-9,
+    "p": 1e-12,
+    "f": 1e-15,
+    "a": 1e-18,
+    "z": 1e-21,
+    "y": 1e-24
+};
+
+// IEC prefixes
+const IEC_PREFIXES = {
+    "K": 1024,          "Ki": 1024,
+    "M": 1024 ** 2,     "Mi": 1024 ** 2,
+    "G": 1024 ** 3,     "Gi": 1024 ** 3,
+    "T": 1024 ** 4,     "Ti": 1024 ** 4,
+    "P": 1024 ** 5,     "Pi": 1024 ** 5,
+    "E": 1024 ** 6,     "Ei": 1024 ** 6,
+    "Z": 1024 ** 7,     "Zi": 1024 ** 7,
+    "Y": 1024 ** 8,     "Yi": 1024 ** 8
+};
+
+// getting prefix factor
+function getPrefixFactor(prefix, system = "SI") {
+    if (!prefix) return 1;
+
+    if (system === "IEC") {
+        return IEC_PREFIXES[prefix] || 1;
+    }
+    return SI_PREFIXES[prefix] || 1;
+}
+
+const UNIT_MATCHERS = [];
+
+// Generic map for converting different bases (e.g. min -> s)
+const BASE_CONVERSIONS = {
+    "min": { target: "s", factor: 60 },
+    "h":   { target: "s", factor: 3600 },
+    "d":   { target: "s", factor: 86400 }
+};
+
+function splitUnit(fullUnitString) {
+    if (!fullUnitString) return null;
+
+    // Loop through all registered matchers
+    for (const matcher of UNIT_MATCHERS) {
+        // Test if the string ends with this pattern
+        const match = fullUnitString.match(matcher.regex);
+        
+        if (match && (match.index + match[0].length === fullUnitString.length)) {
+            const prefix = fullUnitString.slice(0, match.index);
+            return { prefix: prefix, base: matcher.canonical };
+        }
+    }
+    return null;
+}
+
+const metricConfig = {};
+
+/**
+ * Registers a new metric or updates an existing one.
+ * @param {string} name - The metric key (e.g., "Power", "Energy")
+ * @param {string} baseUnit - The base physical unit (e.g., "W", "J")
+ * @param {string} targetPrefix - The desired output prefix (e.g., "k", "m", "")
+ * @param {string} system - "SI" (1000) or "IEC" (1024)
+ * @param {string|RegExp} [customRegex] - Optional regex string (e.g. "packets?")
+ */
+function registerMetric(name, baseUnit, targetPrefix = "", system = "SI", customRegex = null) {
+    
+    // 1. Save Config
+    metricConfig[name] = {
+        baseUnit: baseUnit,
+        targetPrefix: targetPrefix,
+        system: system
+    };
+
+    // 2. Prepare Regex
+    let pattern;
+    if (customRegex) {
+        // Strip start anchor '^' if present, we need to match suffix
+        let source = (customRegex instanceof RegExp) ? customRegex.source : customRegex;
+        if (source.startsWith("^")) source = source.slice(1); 
+        pattern = new RegExp(source + "$"); // Anchor to end
+    } else {
+        // Default: Match exact base unit string at end
+        // Escape special regex chars if any (basic implementation)
+        pattern = new RegExp(baseUnit + "$");
+    }
+
+    // 3. Register Matcher (Push to front to check newer/custom ones first?)
+    // Actually, longer matches should strictly be checked first, but push works for now.
+    UNIT_MATCHERS.push({
+        canonical: baseUnit,
+        regex: pattern
+    });
+
+    console.log(`Registered ${name}: ${baseUnit} [${system}]`);
+}
+
+// Function to parse and normalize a value string to canonical unit
+function parseAndNormalize(valueStr, metricType) {
+    if (!valueStr) return NaN;
+
+    const match = String(valueStr).trim().match(/^([\d.,]+)\s*(\S+)$/);
+    if (!match) return NaN;
+
+    let [_, numStr, unitStr] = match;
+    let val = parseFloat(numStr.replace(/,/g, ''));
+
+    const config = metricConfig[metricType];
+    if (!config) return val;
+
+    const unitParts = splitUnit(unitStr);
+    if (!unitParts) {
+        // Last ditch effort: if unitStr matches the canonical base exactly
+        if (unitStr === config.baseUnit) {
+             return val * (1 / getPrefixFactor(config.targetPrefix, config.system));
+        }
+        return val;
+    }
+
+    // Base Conversion Logic
+    let conversionFactor = 1;
+    if (unitParts.base !== config.baseUnit) {
+        const conversion = BASE_CONVERSIONS[unitParts.base];
+        if (conversion && conversion.target === config.baseUnit) {
+            conversionFactor = conversion.factor;
+        } else {
+             // If we found a base but it doesn't match config, allow it 
+             // IF it is effectively the same (e.g. "Packets" vs "packets")
+             if (unitParts.base !== config.baseUnit) {
+                 console.warn(`Mismatch: ${unitParts.base} != ${config.baseUnit}`);
+             }
+        }
+    }
+
+    const inputFactor = getPrefixFactor(unitParts.prefix, config.system);
+    const targetFactor = getPrefixFactor(config.targetPrefix, config.system);
+
+    return val * inputFactor * conversionFactor / targetFactor;
+}
+</script>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+
+<body style="font-family: Arial; margin: 20px;">
+
+<h1>Benchmark Visualization</h1>
+
+<!-- Dropdown menus -->
+<label>Application:</label>
+<select id="appSelect"></select>
+
+<label>Host:</label>
+<select id="hostSelect"></select> 
+
+<label>Region:</label>
+<select id="regionSelect"></select>
+
+<label>Value (ctrl+click for multiple):</label>
+<select id="valueSelect" multiple size="5" style="vertical-align:top;"></select>
+
+<label style="margin-left:20px;">Show last:</label>
+<select id="limitSelect">
+    <option value="10">10</option>
+    <option value="30" selected>30</option>
+    <option value="50">50</option>
+    <option value="100">100</option>
+    <option value="0">All</option>
+</select>
+
+<div id="chart" style="margin-top: 40px; height: 500px;"></div>
+
+<script>
+const EMBEDDED_DATA = [{"id": 1, "application": "STREAM", "host": "host2", "region": "TestCluster", "commit_hash": "unknown", "created_at": "2026-03-27T17:36:30.948034", "values": {"Copy": "23526.3 MB/s", "Scale": "14374.0 MB/s", "Add": "13743.3 MB/s", "Triad": "28625.5 MB/s"}}, {"id": 2, "application": "STREAM", "host": "host2", "region": "TestCluster", "commit_hash": "unknown", "created_at": "2026-03-27T17:38:33.821502", "values": {"Copy": "23526.3 MB/s", "Scale": "14374.0 MB/s", "Add": "13743.3 MB/s", "Triad": "28625.5 MB/s"}}, {"id": 3, "application": "STREAM", "host": "host2", "region": "TestCluster", "commit_hash": "unknown", "created_at": "2026-03-27T17:38:53.444771", "values": {"Copy": "23536.3 MB/s", "Scale": "13374.0 MB/s", "Add": "13643.3 MB/s", "Triad": "27625.5 MB/s"}}, {"id": 4, "application": "STREAM", "host": "host2", "region": "TestCluster", "commit_hash": "unknown", "created_at": "2026-03-27T17:39:04.875902", "values": {"Copy": "23336.3 MB/s", "Scale": "13334.0 MB/s", "Add": "13343.3 MB/s", "Triad": "37625.5 MB/s"}}, {"id": 5, "application": "STREAM", "host": "host2", "region": "TestCluster", "commit_hash": "unknown", "created_at": "2026-03-27T17:39:18.276331", "values": {"Copy": "24346.3 MB/s", "Scale": "14334.0 MB/s", "Add": "14343.3 MB/s", "Triad": "34625.5 MB/s"}}, {"id": 6, "application": "STREAM", "host": "host2", "region": "TestCluster", "commit_hash": "unknown", "created_at": "2026-03-27T17:39:30.290478", "values": {"Copy": "24546.3 MB/s", "Scale": "14354.0 MB/s", "Add": "15343.3 MB/s", "Triad": "35625.5 MB/s"}}, {"id": 7, "application": "STREAM", "host": "host2", "region": "TestCluster", "commit_hash": "unknown", "created_at": "2026-03-27T17:39:40.776467", "values": {"Copy": "26546.3 MB/s", "Scale": "14654.0 MB/s", "Add": "15643.3 MB/s", "Triad": "36625.5 MB/s"}}, {"id": 8, "application": "STREAM", "host": "host2", "region": "TestCluster", "commit_hash": "unknown", "created_at": "2026-03-27T17:39:50.763125", "values": {"Copy": "27546.3 MB/s", "Scale": "17654.0 MB/s", "Add": "17643.3 MB/s", "Triad": "37625.5 MB/s"}}, {"id": 9, "application": "STREAM", "host": "host2", "region": "TestCluster", "commit_hash": "unknown", "created_at": "2026-03-27T17:40:03.565383", "values": {"Copy": "12546.3 MB/s", "Scale": "21654.0 MB/s", "Add": "27643.3 MB/s", "Triad": "17625.5 MB/s"}}, {"id": 10, "application": "STREAM", "host": "host2", "region": "TestCluster", "commit_hash": "unknown", "created_at": "2026-03-27T17:40:17.114102", "values": {"Copy": "23546.3 MB/s", "Scale": "21234.0 MB/s", "Add": "22343.3 MB/s", "Triad": "12325.5 MB/s"}}, {"id": 11, "application": "STREAM", "host": "host2", "region": "TestCluster", "commit_hash": "unknown", "created_at": "2026-03-27T17:40:31.682967", "values": {"Copy": "23333.3 MB/s", "Scale": "22222.0 MB/s", "Add": "22222.3 MB/s", "Triad": "11111.5 MB/s"}}, {"id": 12, "application": "STREAM", "host": "host", "region": "TestCluster", "commit_hash": "unknown", "created_at": "2026-03-27T19:08:30.103030", "values": {"Copy": "11111.3 MB/s", "Scale": "22222.0 MB/s", "Add": "22222.3 MB/s", "Triad": "71111.5 MB/s"}}, {"id": 13, "application": "STREAM", "host": "host", "region": "TestCluster", "commit_hash": "unknown", "created_at": "2026-03-27T19:09:08.887321", "values": {"Copy": "11111.3 MB/s", "Scale": "22222.0 MB/s", "Add": "22222.3 MB/s", "Triad": "81111.5 MB/s"}}];
+</script>
+<script>
+let rawData = [];
+let appSelect, hostSelect, regionSelect, valueSelect, limitSelect;
+
+// --- REGISTER NEW METRICS ---
+
+// ============================================
+// 1. COMPLEX / SPECIFIC UNITS (Register FIRST)
+// ============================================
+registerMetric("bandwidth", "B/s", "G", "IEC", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
+
+// FP Rate (Matches F/s or Flops/s)
+// Target: GF/s (SI). 
+// Regex: Matches F/s, flop/s, FLOPS/s
+registerMetric("FP_rate", "F/s", "G", "SI", "([fF][lL]?[oO]?[pP]?[sS]?/[sS])");
+
+// ============================================
+// 2. STANDARD UNITS
+// ============================================
+
+registerMetric("Bytes", "B", "G", "IEC", "([bB][yY]?[tT]?[eE]?[sS]?)");
+registerMetric("Packets", "packets", "M", "SI", "([pP][aA]?[cC]?[kK][eE]?[tT][sS]?|pkt)"); 
+registerMetric("Flops", "FLOPS", "G", "SI", "([fF][lL]?[oO]?[pP]?[sS]?)");
+registerMetric("Cycles", "cycles", "G", "SI", "([cC][yY]?[cC]?[lL]?[eE]?[sS]?)");
+registerMetric("Events", "events", "M", "SI", "([eE][vV]?[eE]?[nN][tT][sS]?|evt)");
+registerMetric("Requests", "requests", "k", "SI", "([rR][eE]?[qQ]?[uU]?[eE]?[sS]?[tT]?[sS]?)");
+
+// Physics
+registerMetric("Watt", "W", "", "SI", "([wW][aA]?[tT]?[tT]?[sS]?)");
+registerMetric("Joule", "J", "", "SI", "([jJ][oO]?[uU]?[lL]?[eE]?[sS]?)");
+registerMetric("Frequency", "Hz", "G", "SI", "([hH][zZ]|[hH][eE][rR][tT][zZ])");registerMetric("Rotation", "RPM", "", "SI", "([rR][oO]?[tT]?[aA]?[tT]?[iI]?[oO]?[nN]|[rR][pP][mM])");
+registerMetric("TemperatureC", "degC", "", "SI", "(deg[cC]|[cC][eE]?[lL]?[sS]?[iI]?[uU]?[sS]?|[cC])");
+registerMetric("TemperatureF", "degF", "", "SI", "(deg[fF]|[fF][aA]?[hH]?[rR]?[eE]?[nN]?[hH]?[eE]?[iI]?[tT]?|[fF])");
+registerMetric("Percentage", "%", "", "SI", "(%|[pP][eE][rR][cC][eE][nN][tT])");
+
+// ============================================
+// 3. TIME & GENERIC UNITS (Register LAST)
+// ============================================
+registerMetric("latency", "s", "m", "SI", "([sS][eE]?[cC]?[oO]?[nN]?[dD]?[sS]?)");
+registerMetric("runtime", "s", "", "SI", "([sS][eE]?[cC]?[oO]?[nN]?[dD]?[sS]?)");
+
+registerMetric("Time", "s", "", "SI", "([sS][eE]?[cC]?[oO]?[nN]?[dD]?[sS]?)");
+// Generic helpers (lowest priority)
+registerMetric("min", "min", "", "SI");
+registerMetric("h", "h", "", "SI");
+registerMetric("d", "d", "", "SI");
+
+
+// ============================================
+// 4. STREAM METRICS
+// ============================================
+
+registerMetric("Copy", "B/s", "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
+registerMetric("Scale", "B/s", "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
+registerMetric("Add", "B/s", "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
+registerMetric("Triad", "B/s", "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
+
+// --- DASHBOARD LOGIC BELOW ---
+
+//  EMBEDDED DATA
+if (typeof EMBEDDED_DATA !== "undefined") {
+    rawData = EMBEDDED_DATA;
+    initDropdowns();
+} else {
+    fetch("data.json")
+        .then(r => r.json())
+        .then(data => {
+            rawData = data;
+            initDropdowns();
+        });
+}
+
+function initDropdowns() {
+    appSelect = document.getElementById("appSelect");
+    hostSelect = document.getElementById("hostSelect");
+    regionSelect = document.getElementById("regionSelect");
+    valueSelect = document.getElementById("valueSelect");
+    limitSelect = document.getElementById("limitSelect");
+    // Fill Application dropdown
+    const apps = [...new Set(rawData.map(r => r.application))];
+    apps.forEach(app => {
+        const opt = document.createElement("option");
+        opt.value = app;
+        opt.text = app;
+        appSelect.appendChild(opt);
+    });
+
+    // When application changes → load regions
+    appSelect.onchange = () => {
+        updateHosts(); 
+        updateRegions();
+        updateValues();
+        drawChart();
+    };
+
+    hostSelect.onchange = () => {
+        updateRegions();
+        updateValues();
+        drawChart();
+    };
+
+    regionSelect.onchange = () => {
+        updateValues();
+        drawChart();
+    };
+
+    valueSelect.onchange = () => drawChart();
+    limitSelect.onchange = () => drawChart();
+    // Initialize everything
+    updateHosts();
+    updateRegions();
+    updateValues();
+    drawChart();
+}
+
+function updateHosts() {
+    const app = appSelect.value;
+    hostSelect.innerHTML = "";
+    const hosts = [...new Set(
+        rawData
+            .filter(r => r.application === app)
+            .map(r => r.host)
+    )];
+    hosts.forEach(host => {
+        const opt = document.createElement("option");
+        opt.value = host;
+        opt.text = host;
+        hostSelect.appendChild(opt);
+    });
+}
+
+function updateRegions() {
+    const app = appSelect.value;
+    const host = hostSelect.value;
+    const regionSelect = document.getElementById("regionSelect");
+    regionSelect.innerHTML = "";
+
+    const regions = [
+        ...new Set(
+            rawData
+              .filter(r => r.application === app && r.host === host)
+              .map(r => r.region)
+        )
+    ];
+
+    regions.forEach(region => {
+        const opt = document.createElement("option");
+        opt.value = region;
+        opt.text = region;
+        regionSelect.appendChild(opt);
+    });
+}
+
+function updateValues() {
+    const app = appSelect.value;
+    const host = hostSelect.value;
+    const region = regionSelect.value;
+
+    const valueSelect = document.getElementById("valueSelect");
+    valueSelect.innerHTML = "";
+
+    // Collect ALL values across ALL matching records
+    const valueSet = new Set();
+
+    rawData
+        .filter(r => r.application === app && r.host === host && r.region === region)
+        .forEach(r => {
+            Object.keys(r.values || {}).forEach(k => valueSet.add(k));
+        });
+
+    if (valueSet.size === 0) return;
+
+    [...valueSet].sort().forEach(value => {
+        const opt = document.createElement("option");
+        opt.value = value;
+        opt.text = value;
+        opt.selected = true;  // Select all by default
+        valueSelect.appendChild(opt);
+    });
+}
+
+function drawChart() {
+    const app = appSelect.value;
+    const host = hostSelect.value;
+    const region = regionSelect.value;
+    const selectedValues = [...valueSelect.selectedOptions].map(o => o.value);
+    if (selectedValues.length === 0) return;
+
+    // Filter rows
+    const limit = parseInt(limitSelect.value);
+    let filtered = rawData
+        .filter(r => r.application === app && r.host === host && r.region === region)
+        .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+
+    // apply limit (0 means show all)
+    if (limit > 0 && filtered.length > limit) {
+        filtered = filtered.slice(-limit);   // take the last N entries
+    }
+
+    const x = filtered.map((_, i) => i + 1);
+    const traces = [];
+    let yMax = 0;
+
+    for (const value of selectedValues) {
+        const parsed = filtered.map(r => {
+            const raw = r.values[value];
+            if (!raw) return { num: NaN, rawUnit: "" };
+            const normalized = parseAndNormalize(raw, value);
+            return { num: normalized, rawUnit: raw };
+        });
+
+        const ys = parsed.map(p => p.num).filter(n => !isNaN(n));
+        if (ys.length === 0) continue;
+
+        yMax = Math.max(yMax, ...ys);
+
+        const hoverText = filtered.map((r, i) =>
+            `Run ${i+1}<br>${r.created_at}<br>${parsed[i].rawUnit}`
+        );
+
+        traces.push({
+            x: x,
+            y: parsed.map(p => p.num),
+            mode: 'lines+markers',
+            name: value,
+            text: hoverText,
+            hovertemplate: '%{text}<extra></extra>'
+        });
+    }
+
+    if (traces.length === 0) return;
+
+    const firstValue = selectedValues[0];
+    let unitLabel = "raw";
+    if (typeof metricConfig !== 'undefined' && metricConfig[firstValue]) {
+        const cfg = metricConfig[firstValue];
+        unitLabel = cfg.targetPrefix + cfg.baseUnit;
+    }
+
+    Plotly.newPlot("chart", traces, {
+        title: `${selectedValues.join(", ")} over time — ${app} / ${host} / ${region}`,
+        xaxis: {
+            title: "Run #",
+            type: 'category',
+            tickangle: -45,
+        },
+        yaxis: {
+            title: unitLabel,
+            range: [0, yMax * 1.1]
+        }
+    });
+}
+
+
+</script>
+
+</body>
+</html>

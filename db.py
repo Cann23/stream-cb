@@ -109,3 +109,39 @@ def get_config_values(config_id):
 
     conn.close()
     return values
+
+def get_all_data():
+    conn = sqlite3.connect(DB_FILE)
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT id, application, host, region, commit_hash, created_at
+        FROM Config
+        ORDER BY datetime(created_at)
+    """)
+
+    configs = cursor.fetchall()
+
+    result = []
+
+    for config_id, application, host, region, commit_hash, created_at in configs:
+        cursor.execute("""
+            SELECT key, value
+            FROM ConfigValues
+            WHERE config_id = ?
+        """, (config_id,))
+
+        values = cursor.fetchall()
+
+        result.append({
+            "id": config_id,
+            "application": application,
+            "host": host,
+            "region": region,
+            "commit_hash": commit_hash,
+            "created_at": created_at,
+            "values": {k: v for k, v in values}
+        })
+
+    conn.close()
+    return result

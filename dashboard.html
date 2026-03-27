@@ -94,13 +94,18 @@ registerMetric("Triad", "B/s", "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
 
 // --- DASHBOARD LOGIC BELOW ---
 
-// Load JSON from local file
-fetch("data.json?ts=" + Date.now(), { cache: "no-store" })
-    .then(res => res.json())
-    .then(data => {
-        rawData = data;
-        initDropdowns();
-    });
+//  EMBEDDED DATA
+if (typeof EMBEDDED_DATA !== "undefined") {
+    rawData = EMBEDDED_DATA;
+    initDropdowns();
+} else {
+    fetch("data.json")
+        .then(r => r.json())
+        .then(data => {
+            rawData = data;
+            initDropdowns();
+        });
+}
 
 function initDropdowns() {
     appSelect = document.getElementById("appSelect");
