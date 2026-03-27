@@ -29,6 +29,11 @@ def init_db():
         FOREIGN KEY(config_id) REFERENCES Config(id)
     )''')
 
+    # performance index
+    cursor.execute("""
+    CREATE INDEX IF NOT EXISTS idx_config_group
+    ON Config(application, host, region, created_at)
+    """)
 
     conn.commit()
     conn.close()
@@ -57,6 +62,28 @@ def store_config(config):
             (config_id, key, value)
         )
 
+    # LIMIT: keep only newest 365 per (app,host,region)
+    cursor.execute("""
+        DELETE FROM Config
+        WHERE id IN (
+            SELECT id FROM (
+                SELECT id,
+                       ROW_NUMBER() OVER (
+                           PARTITION BY application, host, region
+                           ORDER BY datetime(created_at) DESC
+                       ) AS rn
+                FROM Config
+            )
+            WHERE rn > 365
+        )
+    """)
+
+    # remove orphan values
+    cursor.execute("""
+        DELETE FROM ConfigValues
+        WHERE config_id NOT IN (SELECT id FROM Config)
+    """)
+    
     conn.commit()
     conn.close()
 
