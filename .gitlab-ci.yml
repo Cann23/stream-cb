@@ -45,7 +45,6 @@ update_db:
         
   artifacts:
     paths:
-      - config.db
       - stream/stream.log
 
 generate_dashboard:
