@@ -21,13 +21,23 @@
 <label>Region:</label>
 <select id="regionSelect"></select>
 
-<label>Value:</label>
-<select id="valueSelect"></select>
+<label>Value (ctrl+click for multiple):</label>
+<select id="valueSelect" multiple size="5" style="vertical-align:top;"></select>
+
+<label style="margin-left:20px;">Show last:</label>
+<select id="limitSelect">
+    <option value="10">10</option>
+    <option value="30" selected>30</option>
+    <option value="50">50</option>
+    <option value="100">100</option>
+    <option value="0">All</option>
+</select>
+
 <div id="chart" style="margin-top: 40px; height: 500px;"></div>
 
 <script>
 let rawData = [];
-let appSelect, hostSelect, regionSelect, valueSelect;
+let appSelect, hostSelect, regionSelect, valueSelect, limitSelect;
 
 // --- REGISTER NEW METRICS ---
 
@@ -97,6 +107,7 @@ function initDropdowns() {
     hostSelect = document.getElementById("hostSelect");
     regionSelect = document.getElementById("regionSelect");
     valueSelect = document.getElementById("valueSelect");
+    limitSelect = document.getElementById("limitSelect");
     // Fill Application dropdown
     const apps = [...new Set(rawData.map(r => r.application))];
     apps.forEach(app => {
@@ -126,6 +137,7 @@ function initDropdowns() {
     };
 
     valueSelect.onchange = () => drawChart();
+    limitSelect.onchange = () => drawChart();
     // Initialize everything
     updateHosts();
     updateRegions();
@@ -194,6 +206,7 @@ function updateValues() {
         const opt = document.createElement("option");
         opt.value = value;
         opt.text = value;
+        opt.selected = true;  // Select all by default
         valueSelect.appendChild(opt);
     });
 }
@@ -202,73 +215,70 @@ function drawChart() {
     const app = appSelect.value;
     const host = hostSelect.value;
     const region = regionSelect.value;
-    const value = valueSelect.value;
-
-    if (!value) return;
+    const selectedValues = [...valueSelect.selectedOptions].map(o => o.value);
+    if (selectedValues.length === 0) return;
 
     // Filter rows
-    const filtered = rawData
+    const limit = parseInt(limitSelect.value);
+    let filtered = rawData
         .filter(r => r.application === app && r.host === host && r.region === region)
         .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
 
-    const x = filtered.map((_, i) => i + 1);
-
-    const parsed = filtered.map(r => {
-        const raw = r.values[value];
-        if (!raw) return { num: NaN, rawUnit: "" };
-        
-        // This function handles the conversion using the config in unit.js
-        const normalized = parseAndNormalize(raw, value); 
-        return { num: normalized, rawUnit: raw };
-    });
-
-    const y = parsed.map(p => p.num).filter(n => !isNaN(n));
-    if (y.length === 0) return; // nothing to plot
-
-    // Determine Unit Label
-    let unitLabel = "";
-    // Check if the metric exists in the config from unit.js
-    if (typeof metricConfig !== 'undefined' && metricConfig[value]) {
-        const config = metricConfig[value];
-        // Combine prefix + base. Example: "G" + "B/s" = "GB/s"
-        unitLabel = config.targetPrefix + config.baseUnit;
-    } else {
-        // Fallback if metric is not in config
-        unitLabel = "raw"; 
+    // apply limit (0 means show all)
+    if (limit > 0 && filtered.length > limit) {
+        filtered = filtered.slice(-limit);   // take the last N entries
     }
-    // ---------------------------------------------
 
-    // Force y-axis to start from zero with some padding
-    const yMax = Math.max(...y) * 1.1; 
+    const x = filtered.map((_, i) => i + 1);
+    const traces = [];
+    let yMax = 0;
 
-    // Hover text shows only original value
-    //const hoverText = parsed.map(p => p.rawUnit || "N/A");
-    const hoverText = filtered.map((r, i) => 
-    `Run ${i+1}<br>${r.created_at}<br>${parsed[i].rawUnit}`
-    );
+    for (const value of selectedValues) {
+        const parsed = filtered.map(r => {
+            const raw = r.values[value];
+            if (!raw) return { num: NaN, rawUnit: "" };
+            const normalized = parseAndNormalize(raw, value);
+            return { num: normalized, rawUnit: raw };
+        });
 
+        const ys = parsed.map(p => p.num).filter(n => !isNaN(n));
+        if (ys.length === 0) continue;
 
-    // Plotly trace
-    const trace = {
-        x: x,
-        y: parsed.map(p => p.num),
-        mode: 'lines+markers',
-        name: value,
-        text: hoverText,
-        hovertemplate: '%{text}<extra></extra>'
-    };
+        yMax = Math.max(yMax, ...ys);
 
-    // Draw chart
-    Plotly.newPlot("chart", [trace], {
-        title: `${value} over time — ${app} / ${host} / ${region}`,
+        const hoverText = filtered.map((r, i) =>
+            `Run ${i+1}<br>${r.created_at}<br>${parsed[i].rawUnit}`
+        );
+
+        traces.push({
+            x: x,
+            y: parsed.map(p => p.num),
+            mode: 'lines+markers',
+            name: value,
+            text: hoverText,
+            hovertemplate: '%{text}<extra></extra>'
+        });
+    }
+
+    if (traces.length === 0) return;
+
+    const firstValue = selectedValues[0];
+    let unitLabel = "raw";
+    if (typeof metricConfig !== 'undefined' && metricConfig[firstValue]) {
+        const cfg = metricConfig[firstValue];
+        unitLabel = cfg.targetPrefix + cfg.baseUnit;
+    }
+
+    Plotly.newPlot("chart", traces, {
+        title: `${selectedValues.join(", ")} over time — ${app} / ${host} / ${region}`,
         xaxis: {
             title: "Run #",
             type: 'category',
             tickangle: -45,
         },
-        yaxis: { 
-            title: `${value} (${unitLabel})`, 
-            range: [0, yMax] 
+        yaxis: {
+            title: unitLabel,
+            range: [0, yMax * 1.1]
         }
     });
 }

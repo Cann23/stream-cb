@@ -5,12 +5,12 @@
     "host": "host2",
     "region": "TestCluster",
     "commit_hash": "unknown",
-    "created_at": "2026-03-27T17:01:40.885436",
+    "created_at": "2026-03-27T17:36:30.948034",
     "values": {
-      "Copy": "22526.3 MB/s",
-      "Scale": "12374.0 MB/s",
-      "Add": "12743.3 MB/s",
-      "Triad": "29625.5 MB/s"
+      "Copy": "23526.3 MB/s",
+      "Scale": "14374.0 MB/s",
+      "Add": "13743.3 MB/s",
+      "Triad": "28625.5 MB/s"
     }
   },
   {
@@ -19,12 +19,138 @@
     "host": "host2",
     "region": "TestCluster",
     "commit_hash": "unknown",
-    "created_at": "2026-03-27T17:01:59.792548",
+    "created_at": "2026-03-27T17:38:33.821502",
     "values": {
       "Copy": "23526.3 MB/s",
       "Scale": "14374.0 MB/s",
       "Add": "13743.3 MB/s",
       "Triad": "28625.5 MB/s"
+    }
+  },
+  {
+    "id": 3,
+    "application": "STREAM",
+    "host": "host2",
+    "region": "TestCluster",
+    "commit_hash": "unknown",
+    "created_at": "2026-03-27T17:38:53.444771",
+    "values": {
+      "Copy": "23536.3 MB/s",
+      "Scale": "13374.0 MB/s",
+      "Add": "13643.3 MB/s",
+      "Triad": "27625.5 MB/s"
+    }
+  },
+  {
+    "id": 4,
+    "application": "STREAM",
+    "host": "host2",
+    "region": "TestCluster",
+    "commit_hash": "unknown",
+    "created_at": "2026-03-27T17:39:04.875902",
+    "values": {
+      "Copy": "23336.3 MB/s",
+      "Scale": "13334.0 MB/s",
+      "Add": "13343.3 MB/s",
+      "Triad": "37625.5 MB/s"
+    }
+  },
+  {
+    "id": 5,
+    "application": "STREAM",
+    "host": "host2",
+    "region": "TestCluster",
+    "commit_hash": "unknown",
+    "created_at": "2026-03-27T17:39:18.276331",
+    "values": {
+      "Copy": "24346.3 MB/s",
+      "Scale": "14334.0 MB/s",
+      "Add": "14343.3 MB/s",
+      "Triad": "34625.5 MB/s"
+    }
+  },
+  {
+    "id": 6,
+    "application": "STREAM",
+    "host": "host2",
+    "region": "TestCluster",
+    "commit_hash": "unknown",
+    "created_at": "2026-03-27T17:39:30.290478",
+    "values": {
+      "Copy": "24546.3 MB/s",
+      "Scale": "14354.0 MB/s",
+      "Add": "15343.3 MB/s",
+      "Triad": "35625.5 MB/s"
+    }
+  },
+  {
+    "id": 7,
+    "application": "STREAM",
+    "host": "host2",
+    "region": "TestCluster",
+    "commit_hash": "unknown",
+    "created_at": "2026-03-27T17:39:40.776467",
+    "values": {
+      "Copy": "26546.3 MB/s",
+      "Scale": "14654.0 MB/s",
+      "Add": "15643.3 MB/s",
+      "Triad": "36625.5 MB/s"
+    }
+  },
+  {
+    "id": 8,
+    "application": "STREAM",
+    "host": "host2",
+    "region": "TestCluster",
+    "commit_hash": "unknown",
+    "created_at": "2026-03-27T17:39:50.763125",
+    "values": {
+      "Copy": "27546.3 MB/s",
+      "Scale": "17654.0 MB/s",
+      "Add": "17643.3 MB/s",
+      "Triad": "37625.5 MB/s"
+    }
+  },
+  {
+    "id": 9,
+    "application": "STREAM",
+    "host": "host2",
+    "region": "TestCluster",
+    "commit_hash": "unknown",
+    "created_at": "2026-03-27T17:40:03.565383",
+    "values": {
+      "Copy": "12546.3 MB/s",
+      "Scale": "21654.0 MB/s",
+      "Add": "27643.3 MB/s",
+      "Triad": "17625.5 MB/s"
+    }
+  },
+  {
+    "id": 10,
+    "application": "STREAM",
+    "host": "host2",
+    "region": "TestCluster",
+    "commit_hash": "unknown",
+    "created_at": "2026-03-27T17:40:17.114102",
+    "values": {
+      "Copy": "23546.3 MB/s",
+      "Scale": "21234.0 MB/s",
+      "Add": "22343.3 MB/s",
+      "Triad": "12325.5 MB/s"
+    }
+  },
+  {
+    "id": 11,
+    "application": "STREAM",
+    "host": "host2",
+    "region": "TestCluster",
+    "commit_hash": "unknown",
+    "created_at": "2026-03-27T17:40:31.682967",
+    "values": {
+      "Copy": "23333.3 MB/s",
+      "Scale": "22222.0 MB/s",
+      "Add": "22222.3 MB/s",
+      "Triad": "11111.5 MB/s"
     }
   }
 ]
