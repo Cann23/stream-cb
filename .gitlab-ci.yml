@@ -16,7 +16,7 @@ update_db:
     SLURM_TIMELIMIT: 30
 
   cache:
-    key: "persistent-db-v1.1"
+    key: "persistent-db-v1.2"
     paths:
       - config.db
     policy: pull-push
@@ -44,6 +44,7 @@ update_db:
     - python3 add_cb.py -application "STREAM" -region "TestCluster" -value $METRIC_ARGS
         
   artifacts:
+    expire_in: 1 day
     paths:
       - stream/stream.log
 
@@ -55,7 +56,7 @@ generate_dashboard:
     - testcluster
 
   cache:
-    key: "persistent-db-v1.1"
+    key: "persistent-db-v1.2"
     paths:
       - config.db
     policy: pull # only pull to avoid overwriting
