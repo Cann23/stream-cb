@@ -32,16 +32,25 @@ update_db:
     # Run STREAM benchmark
     - echo "--- Running STREAM ---"
     - ./stream/stream-exec > stream/stream.log
+
+    - |
+      python3 parse_stream.py stream/stream.log | while IFS='|' read -r kernel bw flops iters; do
+        echo "Inserting kernel=$kernel bw=$bw flops=$flops iters=$iters"
+        python3 add_cb.py \
+          -application "STREAM" \
+          -region "$kernel" \
+          -value "bandwidth=$bw" "flops=$flops" "iterations=$iters"
+      done
     
-    # Parse STREAM output
-    - echo "--- Parsing STREAM results ---"
-    - METRIC_ARGS=$(python3 parse_stream.py stream/stream.log)
+    # # Parse STREAM output
+    # - echo "--- Parsing STREAM results ---"
+    # - METRIC_ARGS=$(python3 parse_stream.py stream/stream.log)
 
-    - echo "Metrics:"
-    - echo "$METRIC_ARGS"
+    # - echo "Metrics:"
+    # - echo "$METRIC_ARGS"
 
-    # Insert results into DB
-    - python3 add_cb.py -application "STREAM" -region "TestCluster" -value $METRIC_ARGS
+    # # Insert results into DB
+    # - python3 add_cb.py -application "STREAM" -region "TestCluster" -value $METRIC_ARGS
         
   artifacts:
     expire_in: 1 day
