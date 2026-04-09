@@ -192,30 +192,42 @@ function updateRegions() {
 function updateValues() {
     const app = appSelect.value;
     const host = hostSelect.value;
-    let regions = [...regionSelect.selectedOptions].map(o => o.value);
-    if (regions.length === 0) {
-        regions = [...regionSelect.options].map(o => o.value);
-    }
+    const regions = [...regionSelect.selectedOptions].map(o => o.value);
 
     const valueSelect = document.getElementById("valueSelect");
     valueSelect.innerHTML = "";
 
-    // Collect ALL values across ALL matching records
-    const valueSet = new Set();
+    if (regions.length === 0) return;
 
-    rawData
-        .filter(r => r.application === app && r.host === host && regions.includes(r.region))
-        .forEach(r => {
-            Object.keys(r.values || {}).forEach(k => valueSet.add(k));
-        });
+    // Get values for each region
+    const valuesPerRegion = regions.map(region => {
+        return new Set(
+            rawData
+                .filter(r => r.application === app && r.host === host && r.region === region)
+                .flatMap(r => Object.keys(r.values || {}))
+        );
+    });
 
-    if (valueSet.size === 0) return;
+    // Compute intersection across all selected regions
+    let intersection = valuesPerRegion[0];
+    for (let i = 1; i < valuesPerRegion.length; i++) {
+        intersection = new Set([...intersection].filter(x => valuesPerRegion[i].has(x)));
+    }
 
-    [...valueSet].sort().forEach(value => {
+    if (intersection.size === 0) {
+        // No common metrics
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.text = "No common metrics";
+        valueSelect.appendChild(opt);
+        return;
+    }
+
+    [...intersection].sort().forEach(value => {
         const opt = document.createElement("option");
         opt.value = value;
         opt.text = value;
-        opt.selected = true;  // Select all by default
+        opt.selected = true;  // select all intersection values by default
         valueSelect.appendChild(opt);
     });
 }
@@ -224,8 +236,16 @@ function drawChart() {
     const app = appSelect.value;
     const host = hostSelect.value;
     const regions = [...regionSelect.selectedOptions].map(o => o.value);
-    const selectedValues = [...valueSelect.selectedOptions].map(o => o.value);
-    if (selectedValues.length === 0) return;
+    const selectedValues = [...valueSelect.selectedOptions].map(o => o.value).filter(v => v);
+
+    const chartDiv = document.getElementById("chart");
+
+    if (selectedValues.length === 0) {
+        // Show friendly message
+        Plotly.purge(chartDiv);
+        chartDiv.innerHTML = "<p style='text-align:center; margin-top:200px;'>No common metrics to display.</p>";
+        return;
+    }
 
     // Filter rows
     const limit = parseInt(limitSelect.value);
@@ -233,9 +253,8 @@ function drawChart() {
         .filter(r => r.application === app && r.host === host && regions.includes(r.region))
         .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
 
-    // apply limit (0 means show all)
     if (limit > 0 && filtered.length > limit) {
-        filtered = filtered.slice(-limit);   // take the last N entries
+        filtered = filtered.slice(-limit);   // take last N entries
     }
 
     const x = filtered.map((_, i) => i + 1);
@@ -247,11 +266,11 @@ function drawChart() {
             const parsed = filtered
                 .filter(r => r.region === region)
                 .map(r => {
-                const raw = r.values[value];
-                if (!raw) return { num: NaN, rawUnit: "" };
-                const normalized = parseAndNormalize(raw, value);
-                return { num: normalized, rawUnit: raw };
-            });
+                    const raw = r.values[value];
+                    if (!raw) return { num: NaN, rawUnit: "" };
+                    const normalized = parseAndNormalize(raw, value);
+                    return { num: normalized, rawUnit: raw };
+                });
 
             const ys = parsed.map(p => p.num).filter(n => !isNaN(n));
             if (ys.length === 0) continue;
@@ -275,7 +294,11 @@ function drawChart() {
         }
     }
 
-    if (traces.length === 0) return;
+    if (traces.length === 0) {
+        Plotly.purge(chartDiv);
+        chartDiv.innerHTML = "<p style='text-align:center; margin-top:200px;'>No data to display for the selected metrics/regions.</p>";
+        return;
+    }
 
     const firstValue = selectedValues[0];
     let unitLabel = "raw";
@@ -284,7 +307,7 @@ function drawChart() {
         unitLabel = cfg.targetPrefix + cfg.baseUnit;
     }
 
-    Plotly.newPlot("chart", traces, {
+    Plotly.newPlot(chartDiv, traces, {
         title: `${selectedValues.join(", ")} over time — ${app} / ${host} / ${regions.join(", ")}`,
         xaxis: {
             title: "Run #",
