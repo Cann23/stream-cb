@@ -29,6 +29,7 @@ def main():
         "host": os.getenv("HOST", default_host),
         "region": os.getenv("REGION", "main"),
         "commit_hash": commit_hash,
+        "max_entries": 365,
         "value": {}
     }
 
@@ -38,6 +39,11 @@ def main():
     parser.add_argument('-application', help='Application name')
     parser.add_argument('-region', help='Region name')
     parser.add_argument('-host', help='Host name')
+    parser.add_argument(
+        '-max_entries',
+        type=int,
+        default=None,
+        help='Maximum number of entries to keep per (application, host, region) group (default: 365)')
     parser.add_argument(
         '-value',
         nargs='+',
@@ -53,6 +59,10 @@ def main():
         config["region"] = args.region
     if args.host:
         config["host"] = args.host
+    if args.max_entries is not None:
+        if args.max_entries < 1:
+            parser.error("-max_entries must be a positive integer")
+        config["max_entries"] = args.max_entries
     if args.value:
         for key, value in args.value:
             # Example: "165GB/s" -> "165 GB/s"
@@ -64,6 +74,7 @@ def main():
     print("Application: ", config["application"])
     print("Host: ", config["host"])
     print("Region: ", config["region"])
+    print("Max Entries: ", config["max_entries"])
     print("Commit Hash: ", config["commit_hash"])
     print("Values: ")
     if config["value"]:

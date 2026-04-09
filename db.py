@@ -16,6 +16,7 @@ def init_db():
             host TEXT NOT NULL,
             region TEXT NOT NULL,
             commit_hash TEXT,
+            max_entries INTEGER DEFAULT 365,
             created_at TEXT NOT NULL
         )
     ''')
@@ -44,12 +45,13 @@ def store_config(config):
     cursor = conn.cursor()  
 
     cursor.execute(
-        "INSERT INTO Config (application, host, region, commit_hash, created_at) VALUES (?, ?, ?, ?, ?)",
+        "INSERT INTO Config (application, host, region, commit_hash, max_entries, created_at) VALUES (?, ?, ?, ?, ?, ?)",
         (
             config["application"],
             config["host"],
             config["region"],
             config["commit_hash"],
+            config["max_entries"],
             datetime.now().isoformat()
         )
     )
@@ -62,7 +64,8 @@ def store_config(config):
             (config_id, key, value)
         )
 
-    # LIMIT: keep only newest 365 per (app,host,region)
+        # LIMIT: keep only the newest N entries per (app, host, region),
+    # where N is the max_entries value of the most recently inserted row in that group.
     cursor.execute("""
         DELETE FROM Config
         WHERE id IN (
@@ -71,10 +74,14 @@ def store_config(config):
                        ROW_NUMBER() OVER (
                            PARTITION BY application, host, region
                            ORDER BY datetime(created_at) DESC
-                       ) AS rn
+                       ) AS rn,
+                       FIRST_VALUE(max_entries) OVER (
+                           PARTITION BY application, host, region
+                           ORDER BY datetime(created_at) DESC
+                       ) AS latest_max_entries
                 FROM Config
             )
-            WHERE rn > 365
+            WHERE rn > latest_max_entries
         )
     """)
 
@@ -115,7 +122,7 @@ def get_all_data():
     cursor = conn.cursor()
 
     cursor.execute("""
-        SELECT id, application, host, region, commit_hash, created_at
+        SELECT id, application, host, region, commit_hash, max_entries, created_at
         FROM Config
         ORDER BY datetime(created_at)
     """)
@@ -124,7 +131,7 @@ def get_all_data():
 
     result = []
 
-    for config_id, application, host, region, commit_hash, created_at in configs:
+    for config_id, application, host, region, commit_hash, max_entries, created_at in configs:
         cursor.execute("""
             SELECT key, value
             FROM ConfigValues
@@ -139,6 +146,7 @@ def get_all_data():
             "host": host,
             "region": region,
             "commit_hash": commit_hash,
+            "max_entries": max_entries,
             "created_at": created_at,
             "values": {k: v for k, v in values}
         })
