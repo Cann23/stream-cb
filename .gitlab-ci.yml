@@ -16,7 +16,7 @@ update_db:
     SLURM_TIMELIMIT: 30
 
   cache:
-    key: "persistent-db-v1.3"
+    key: "persistent-db-v1.4"
     paths:
       - config.db
     policy: pull-push
@@ -56,7 +56,7 @@ generate_dashboard:
     - testcluster
 
   cache:
-    key: "persistent-db-v1.3"
+    key: "persistent-db-v1.4"
     paths:
       - config.db
     policy: pull # only pull to avoid overwriting
