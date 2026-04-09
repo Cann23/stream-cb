@@ -19,7 +19,7 @@
 <select id="hostSelect"></select> 
 
 <label>Region:</label>
-<select id="regionSelect"></select>
+<select id="regionSelect" multiple size="4" style="vertical-align:top;"></select>
 
 <label>Value (ctrl+click for multiple):</label>
 <select id="valueSelect" multiple size="5" style="vertical-align:top;"></select>
@@ -184,6 +184,7 @@ function updateRegions() {
         const opt = document.createElement("option");
         opt.value = region;
         opt.text = region;
+        opt.selected = true;
         regionSelect.appendChild(opt);
     });
 }
@@ -191,7 +192,10 @@ function updateRegions() {
 function updateValues() {
     const app = appSelect.value;
     const host = hostSelect.value;
-    const region = regionSelect.value;
+    let regions = [...regionSelect.selectedOptions].map(o => o.value);
+    if (regions.length === 0) {
+        regions = [...regionSelect.options].map(o => o.value);
+    }
 
     const valueSelect = document.getElementById("valueSelect");
     valueSelect.innerHTML = "";
@@ -200,7 +204,7 @@ function updateValues() {
     const valueSet = new Set();
 
     rawData
-        .filter(r => r.application === app && r.host === host && r.region === region)
+        .filter(r => r.application === app && r.host === host && regions.includes(r.region))
         .forEach(r => {
             Object.keys(r.values || {}).forEach(k => valueSet.add(k));
         });
@@ -219,14 +223,14 @@ function updateValues() {
 function drawChart() {
     const app = appSelect.value;
     const host = hostSelect.value;
-    const region = regionSelect.value;
+    const regions = [...regionSelect.selectedOptions].map(o => o.value);
     const selectedValues = [...valueSelect.selectedOptions].map(o => o.value);
     if (selectedValues.length === 0) return;
 
     // Filter rows
     const limit = parseInt(limitSelect.value);
     let filtered = rawData
-        .filter(r => r.application === app && r.host === host && r.region === region)
+        .filter(r => r.application === app && r.host === host && regions.includes(r.region))
         .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
 
     // apply limit (0 means show all)
@@ -238,31 +242,37 @@ function drawChart() {
     const traces = [];
     let yMax = 0;
 
-    for (const value of selectedValues) {
-        const parsed = filtered.map(r => {
-            const raw = r.values[value];
-            if (!raw) return { num: NaN, rawUnit: "" };
-            const normalized = parseAndNormalize(raw, value);
-            return { num: normalized, rawUnit: raw };
-        });
+    for (const region of regions) {
+        for (const value of selectedValues) {
+            const parsed = filtered
+                .filter(r => r.region === region)
+                .map(r => {
+                const raw = r.values[value];
+                if (!raw) return { num: NaN, rawUnit: "" };
+                const normalized = parseAndNormalize(raw, value);
+                return { num: normalized, rawUnit: raw };
+            });
 
-        const ys = parsed.map(p => p.num).filter(n => !isNaN(n));
-        if (ys.length === 0) continue;
+            const ys = parsed.map(p => p.num).filter(n => !isNaN(n));
+            if (ys.length === 0) continue;
 
-        yMax = Math.max(yMax, ...ys);
+            yMax = Math.max(yMax, ...ys);
 
-        const hoverText = filtered.map((r, i) =>
-            `Run ${i+1}<br>${r.created_at}<br>${parsed[i].rawUnit}`
-        );
+            const regionFiltered = filtered.filter(r => r.region === region);
 
-        traces.push({
-            x: x,
-            y: parsed.map(p => p.num),
-            mode: 'lines+markers',
-            name: value,
-            text: hoverText,
-            hovertemplate: '%{text}<extra></extra>'
-        });
+            const hoverText = regionFiltered.map((r, i) =>
+                `Run ${i+1}<br>${r.created_at}<br>${parsed[i].rawUnit}`
+            );
+
+            traces.push({
+                x: x,
+                y: parsed.map(p => p.num),
+                mode: 'lines+markers',
+                name: `${region} - ${value}`,
+                text: hoverText,
+                hovertemplate: '%{text}<extra></extra>'
+            });
+        }
     }
 
     if (traces.length === 0) return;
@@ -275,7 +285,7 @@ function drawChart() {
     }
 
     Plotly.newPlot("chart", traces, {
-        title: `${selectedValues.join(", ")} over time — ${app} / ${host} / ${region}`,
+        title: `${selectedValues.join(", ")} over time — ${app} / ${host} / ${regions.join(", ")}`,
         xaxis: {
             title: "Run #",
             type: 'category',
@@ -285,6 +295,10 @@ function drawChart() {
             title: unitLabel,
             range: [0, yMax * 1.1]
         }
+    }, {
+        responsive: true,
+        displaylogo: false,
+        modeBarButtonsToAdd: ["select2d", "lasso2d"]
     });
 }
 
