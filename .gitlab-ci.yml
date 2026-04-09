@@ -65,21 +65,17 @@ generate_dashboard:
     - echo "--- Reading data from DB ---"
     - python3 read_data.py
 
-    - echo "--- Exporting DB to json ---"
-    - python3 export_data.py
+    - echo "--- Generating offline dashboard (data embedded) ---"
+    - python3 export_html.py          # produces dashboard_offline.html
 
-    - echo "--- Generating Dashboard ---"
+    - echo "--- Preparing public folder ---"
     - mkdir -p public
-    - cp dashboard.html public/index.html
-    - cp data.json public/data.json
-    - cp unit.js public/unit.js
+    - cp dashboard_offline.html public/index.html   # single self-contained file
   
   artifacts:
     when: always
     paths:
-      - public/data.json
       - public/index.html
-      - public/unit.js
 
 pages:
   stage: pages
