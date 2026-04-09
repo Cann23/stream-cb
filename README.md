@@ -111,6 +111,10 @@ python3 add_cb.py -application "STREAM" -region "TestCluster" \
          "Triad=19625.5MB/s"
 ```
 
+```
+python3 add_cb.py -application "STREAM" -region "TestCluster3" -max_entries=3  -value "Copy=10.0MB/s"          "Scale=10.0MB/s"          "Add=10.0MB/s"          "Triad=10.0MB/s"
+```
+
 ---
 
 # 7. Files overview
