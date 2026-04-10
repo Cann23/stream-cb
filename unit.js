@@ -111,7 +111,7 @@ function registerMetric(name, baseUnit, targetPrefix = "", system = "SI", custom
 function parseAndNormalize(valueStr, metricType) {
     if (!valueStr) return NaN;
 
-    const match = String(valueStr).trim().match(/^([\d.,]+)\s*(\S+)$/);
+    const match = String(valueStr).trim().match(/^([\d.,]+)\s*(\S*)$/);
     if (!match) return NaN;
 
     let [_, numStr, unitStr] = match;

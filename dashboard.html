@@ -92,6 +92,8 @@ registerMetric("Scale", "B/s", "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
 registerMetric("Add", "B/s", "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
 registerMetric("Triad", "B/s", "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
 
+registerMetric("flops", "FLOPS", "G", "SI", "([fF][lL]?[oO]?[pP]?[sS]?)");
+registerMetric("iterations", "iterations", "", "SI", "(iterations?)?$");
 // --- DASHBOARD LOGIC BELOW ---
 
 //  EMBEDDED DATA
@@ -300,12 +302,16 @@ function drawChart() {
         return;
     }
 
-    const firstValue = selectedValues[0];
-    let unitLabel = "raw";
-    if (typeof metricConfig !== 'undefined' && metricConfig[firstValue]) {
-        const cfg = metricConfig[firstValue];
-        unitLabel = cfg.targetPrefix + cfg.baseUnit;
-    }
+    const unitLabels = [...new Set(
+    selectedValues.map(v => {
+        if (metricConfig && metricConfig[v]) {
+            const cfg = metricConfig[v];
+            return cfg.targetPrefix + cfg.baseUnit;
+        }
+        return "raw";
+    })
+    )];
+    const unitLabel = unitLabels.length === 1 ? unitLabels[0] : "mixed";
 
     Plotly.newPlot(chartDiv, traces, {
         title: `${selectedValues.join(", ")} over time — ${app} / ${host} / ${regions.join(", ")}`,
