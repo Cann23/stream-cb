@@ -42,6 +42,21 @@ let appSelect, hostSelect, regionSelect, valueSelect, limitSelect;
 // --- REGISTER NEW METRICS ---
 
 // ============================================
+// 4. STREAM METRICS
+// ============================================
+registerMetric("Copy",      "B/s",  "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
+registerMetric("Scale",     "B/s",  "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
+registerMetric("Add",       "B/s",  "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
+registerMetric("Triad",     "B/s",  "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
+registerMetric("bandwidth", "B/s",  "G", "IEC", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
+
+// "1534.2083 MFlops/s" → unit string is "Flops/s", base unit must be "F/s"
+registerMetric("flops", "F/s", "G", "SI", "([fF][lL][oO][pP][sS]/[sS])");
+
+// "10" → no unit at all, pass empty string or null regex so it never mismatches
+registerMetric("iterations", "iterations", "", "SI", "(iterations?)?$");
+
+// ============================================
 // 1. COMPLEX / SPECIFIC UNITS (Register FIRST)
 // ============================================
 registerMetric("bandwidth", "B/s", "G", "IEC", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
@@ -82,18 +97,6 @@ registerMetric("min", "min", "", "SI");
 registerMetric("h", "h", "", "SI");
 registerMetric("d", "d", "", "SI");
 
-
-// ============================================
-// 4. STREAM METRICS
-// ============================================
-
-registerMetric("Copy", "B/s", "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
-registerMetric("Scale", "B/s", "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
-registerMetric("Add", "B/s", "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
-registerMetric("Triad", "B/s", "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
-
-registerMetric("flops", "FLOPS", "G", "SI", "([fF][lL]?[oO]?[pP]?[sS]?)");
-registerMetric("iterations", "iterations", "", "SI", "(iterations?)?$");
 // --- DASHBOARD LOGIC BELOW ---
 
 //  EMBEDDED DATA
