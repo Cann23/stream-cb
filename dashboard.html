@@ -36,9 +36,12 @@
 <div id="chart" style="margin-top: 40px; height: 500px;"></div>
 
 <script>
+/* __EMBEDDED_DATA_PLACEHOLDER__ */
 let rawData = [];
 let appSelect, hostSelect, regionSelect, valueSelect, limitSelect;
 
+var dashStyles = ["solid", "dash", "dot", "dashdot", "longdash", "longdashdot"];
+var regionDashMap = {};
 // --- REGISTER NEW METRICS ---
 
 // ============================================
@@ -105,10 +108,18 @@ if (typeof EMBEDDED_DATA !== "undefined") {
     initDropdowns();
 } else {
     fetch("data.json")
-        .then(r => r.json())
+        .then(r => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.json();
+        })
         .then(data => {
             rawData = data;
             initDropdowns();
+        })
+        .catch(err => {
+            document.getElementById("chart").innerHTML =
+                `<p style='color:red;text-align:center;margin-top:200px;'>
+                No embedded data and fetch failed: ${err.message}</p>`;
         });
 }
 
@@ -237,9 +248,6 @@ function updateValues() {
     });
 }
 
-const dashStyles = ["solid", "dash", "dot", "dashdot", "longdash", "longdashdot"];
-
-const regionDashMap = {};
 function getDashForRegion(region) {
     if (!regionDashMap[region]) {
         const index = Object.keys(regionDashMap).length;
@@ -249,6 +257,9 @@ function getDashForRegion(region) {
 }
 
 function drawChart() {
+    // Reset at the top so dash assignment is consistent per render
+    Object.keys(regionDashMap).forEach(k => delete regionDashMap[k]);
+
     const app = appSelect.value;
     const host = hostSelect.value;
     const regions = [...regionSelect.selectedOptions].map(o => o.value);

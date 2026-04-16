@@ -189,12 +189,27 @@ function parseAndNormalize(valueStr, metricType) {
 
 <script>
 const EMBEDDED_DATA = [{"id": 1, "application": "STREAM", "host": "canbeydogan-Lenovo-Y520-15IKBN", "region": "copy", "commit_hash": "unknown", "max_entries": 3, "created_at": "2026-04-09T17:27:04.058011", "values": {"bandwidth": "18410.5 MB/s", "flops": "1534.2083 MFlops/s", "iterations": "10"}}, {"id": 2, "application": "STREAM", "host": "canbeydogan-Lenovo-Y520-15IKBN", "region": "copy", "commit_hash": "unknown", "max_entries": 3, "created_at": "2026-04-09T17:27:15.014482", "values": {"bandwidth": "28410.5 MB/s", "flops": "2534.2083 MFlops/s", "iterations": "20"}}, {"id": 3, "application": "STREAM", "host": "canbeydogan-Lenovo-Y520-15IKBN", "region": "add", "commit_hash": "unknown", "max_entries": 3, "created_at": "2026-04-09T17:27:57.155058", "values": {"bandwidth": "28410.5 MB/s", "flops": "2534.2083 MFlops/s", "iterations": "20"}}, {"id": 4, "application": "STREAM", "host": "canbeydogan-Lenovo-Y520-15IKBN", "region": "add", "commit_hash": "unknown", "max_entries": 3, "created_at": "2026-04-09T17:28:06.292933", "values": {"bandwidth": "38410.5 MB/s", "flops": "3534.2083 MFlops/s", "iterations": "30"}}, {"id": 5, "application": "STREAM", "host": "canbeydogan-Lenovo-Y520-15IKBN", "region": "add", "commit_hash": "unknown", "max_entries": 3, "created_at": "2026-04-09T17:28:16.165226", "values": {"bandwidth": "18410.5 MB/s", "flops": "1534.2083 MFlops/s", "iterations": "10"}}, {"id": 6, "application": "STREAM", "host": "canbeydogan-Lenovo-Y520-15IKBN", "region": "triad", "commit_hash": "unknown", "max_entries": 3, "created_at": "2026-04-09T17:28:36.707094", "values": {"bandwidth": "18410.5 MB/s", "flops": "1534.2083 MFlops/s", "iterations": "10"}}, {"id": 7, "application": "STREAM", "host": "canbeydogan-Lenovo-Y520-15IKBN", "region": "triad", "commit_hash": "unknown", "max_entries": 3, "created_at": "2026-04-09T17:28:38.881306", "values": {"bandwidth": "18410.5 MB/s", "flops": "1534.2083 MFlops/s", "iterations": "10"}}, {"id": 8, "application": "STREAM", "host": "canbeydogan-Lenovo-Y520-15IKBN", "region": "scale", "commit_hash": "unknown", "max_entries": 3, "created_at": "2026-04-09T17:28:55.779979", "values": {"bandwidth": "28410.5 MB/s", "flops": "2534.2083 MFlops/s", "iterations": "10"}}, {"id": 9, "application": "STREAM", "host": "canbeydogan-Lenovo-Y520-15IKBN", "region": "scale", "commit_hash": "unknown", "max_entries": 3, "created_at": "2026-04-09T17:28:56.976591", "values": {"bandwidth": "28410.5 MB/s", "flops": "2534.2083 MFlops/s", "iterations": "10"}}];
-</script>
-<script>
 let rawData = [];
 let appSelect, hostSelect, regionSelect, valueSelect, limitSelect;
 
+var dashStyles = ["solid", "dash", "dot", "dashdot", "longdash", "longdashdot"];
+var regionDashMap = {};
 // --- REGISTER NEW METRICS ---
+
+// ============================================
+// 4. STREAM METRICS
+// ============================================
+registerMetric("Copy",      "B/s",  "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
+registerMetric("Scale",     "B/s",  "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
+registerMetric("Add",       "B/s",  "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
+registerMetric("Triad",     "B/s",  "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
+registerMetric("bandwidth", "B/s",  "G", "IEC", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
+
+// "1534.2083 MFlops/s" → unit string is "Flops/s", base unit must be "F/s"
+registerMetric("flops", "F/s", "G", "SI", "([fF][lL][oO][pP][sS]/[sS])");
+
+// "10" → no unit at all, pass empty string or null regex so it never mismatches
+registerMetric("iterations", "iterations", "", "SI", "(iterations?)?$");
 
 // ============================================
 // 1. COMPLEX / SPECIFIC UNITS (Register FIRST)
@@ -237,18 +252,6 @@ registerMetric("min", "min", "", "SI");
 registerMetric("h", "h", "", "SI");
 registerMetric("d", "d", "", "SI");
 
-
-// ============================================
-// 4. STREAM METRICS
-// ============================================
-
-registerMetric("Copy", "B/s", "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
-registerMetric("Scale", "B/s", "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
-registerMetric("Add", "B/s", "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
-registerMetric("Triad", "B/s", "G", "SI", "([bB][yY]?[tT]?[eE]?[sS]?/[sS])");
-
-registerMetric("flops", "FLOPS", "G", "SI", "([fF][lL]?[oO]?[pP]?[sS]?)");
-registerMetric("iterations", "iterations", "", "SI", "(iterations?)?$");
 // --- DASHBOARD LOGIC BELOW ---
 
 //  EMBEDDED DATA
@@ -257,10 +260,18 @@ if (typeof EMBEDDED_DATA !== "undefined") {
     initDropdowns();
 } else {
     fetch("data.json")
-        .then(r => r.json())
+        .then(r => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.json();
+        })
         .then(data => {
             rawData = data;
             initDropdowns();
+        })
+        .catch(err => {
+            document.getElementById("chart").innerHTML =
+                `<p style='color:red;text-align:center;margin-top:200px;'>
+                No embedded data and fetch failed: ${err.message}</p>`;
         });
 }
 
@@ -389,55 +400,69 @@ function updateValues() {
     });
 }
 
+function getDashForRegion(region) {
+    if (!regionDashMap[region]) {
+        const index = Object.keys(regionDashMap).length;
+        regionDashMap[region] = dashStyles[index % dashStyles.length];
+    }
+    return regionDashMap[region];
+}
+
 function drawChart() {
+    // Reset at the top so dash assignment is consistent per render
+    Object.keys(regionDashMap).forEach(k => delete regionDashMap[k]);
+
     const app = appSelect.value;
     const host = hostSelect.value;
     const regions = [...regionSelect.selectedOptions].map(o => o.value);
     const selectedValues = [...valueSelect.selectedOptions].map(o => o.value).filter(v => v);
-
     const chartDiv = document.getElementById("chart");
 
     if (selectedValues.length === 0) {
-        // Show friendly message
         Plotly.purge(chartDiv);
         chartDiv.innerHTML = "<p style='text-align:center; margin-top:200px;'>No common metrics to display.</p>";
         return;
     }
 
-    // Filter rows
     const limit = parseInt(limitSelect.value);
     let filtered = rawData
         .filter(r => r.application === app && r.host === host && regions.includes(r.region))
         .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
 
     if (limit > 0 && filtered.length > limit) {
-        filtered = filtered.slice(-limit);   // take last N entries
+        filtered = filtered.slice(-limit);
     }
 
     const x = filtered.map((_, i) => i + 1);
     const traces = [];
-    let yMax = 0;
+
+    // Build one Y-axis per unique metric value
+    // yAxisMap: { valueName -> { axisKey, axisIndex, yMax } }
+    const yAxisMap = {};
+    selectedValues.forEach((value, i) => {
+        const axisKey = i === 0 ? 'y' : `y${i + 1}`;
+        yAxisMap[value] = { axisKey, axisIndex: i };
+    });
+
+    // Compute yMax per axis
+    const yMaxPerAxis = {};
+    selectedValues.forEach(value => { yMaxPerAxis[value] = 0; });
 
     for (const region of regions) {
         for (const value of selectedValues) {
-            const parsed = filtered
-                .filter(r => r.region === region)
-                .map(r => {
-                    const raw = r.values[value];
-                    if (!raw) return { num: NaN, rawUnit: "" };
-                    const normalized = parseAndNormalize(raw, value);
-                    return { num: normalized, rawUnit: raw };
-                });
-
-            const ys = parsed.map(p => p.num).filter(n => !isNaN(n));
-            if (ys.length === 0) continue;
-
-            yMax = Math.max(yMax, ...ys);
-
             const regionFiltered = filtered.filter(r => r.region === region);
+            const parsed = regionFiltered.map(r => {
+                const raw = r.values[value];
+                if (!raw) return { num: NaN, rawUnit: "" };
+                return { num: parseAndNormalize(raw, value), rawUnit: raw };
+            });
+            const ys = parsed.map(p => p.num).filter(n => !isNaN(n));
+            if (ys.length > 0) {
+                yMaxPerAxis[value] = Math.max(yMaxPerAxis[value], ...ys);
+            }
 
             const hoverText = regionFiltered.map((r, i) =>
-                `Run ${i+1}<br>${r.created_at}<br>${parsed[i].rawUnit}`
+                `Run ${i + 1}<br>${r.created_at}<br>${parsed[i]?.rawUnit || ''}`
             );
 
             traces.push({
@@ -446,40 +471,76 @@ function drawChart() {
                 mode: 'lines+markers',
                 name: `${region} - ${value}`,
                 text: hoverText,
-                hovertemplate: '%{text}<extra></extra>'
+                hovertemplate: '%{text}<extra></extra>',
+                yaxis: yAxisMap[value].axisKey,
+                line: {
+                    dash: getDashForRegion(region),
+                    width: 2
+                }
             });
         }
     }
 
     if (traces.length === 0) {
         Plotly.purge(chartDiv);
-        chartDiv.innerHTML = "<p style='text-align:center; margin-top:200px;'>No data to display for the selected metrics/regions.</p>";
+        chartDiv.innerHTML = "<p style='text-align:center; margin-top:200px;'>No data to display.</p>";
         return;
     }
 
-    const unitLabels = [...new Set(
-    selectedValues.map(v => {
-        if (metricConfig && metricConfig[v]) {
-            const cfg = metricConfig[v];
-            return cfg.targetPrefix + cfg.baseUnit;
-        }
-        return "raw";
-    })
-    )];
-    const unitLabel = unitLabels.length === 1 ? unitLabels[0] : "mixed";
+    // Build layout: shrink x domain to fit N axes
+    const n = selectedValues.length;
+    const axisSpacing = 0.07; // how much to shift each extra axis
 
-    Plotly.newPlot(chartDiv, traces, {
-        title: `${selectedValues.join(", ")} over time — ${app} / ${host} / ${regions.join(", ")}`,
+    // Left axes: floor(n/2), right axes: ceil(n/2)
+    // Strategy: axis 0 = left primary, axis 1 = right, axis 2 = left autoshift, axis 3 = right autoshift...
+    const leftPad  = Math.ceil((n - 1) / 2) * axisSpacing;
+    const rightPad = Math.floor((n - 1) / 2) * axisSpacing;
+    const domainLeft  = Math.min(leftPad, 0.4);
+    const domainRight = Math.max(1 - rightPad, 0.6);
+
+    const layout = {
+        title: `${selectedValues.join(", ")} — ${app} / ${host} / ${regions.join(", ")}`,
         xaxis: {
             title: "Run #",
             type: 'category',
             tickangle: -45,
-        },
-        yaxis: {
-            title: unitLabel,
-            range: [0, yMax * 1.1]
+            domain: n > 1 ? [domainLeft, domainRight] : [0, 1]
         }
-    }, {
+    };
+
+    // Assign axes alternating left/right
+    selectedValues.forEach((value, i) => {
+        const cfg = metricConfig && metricConfig[value];
+        const unitLabel = cfg ? (cfg.targetPrefix + cfg.baseUnit) : "raw";
+        const axisKey = i === 0 ? 'yaxis' : `yaxis${i + 1}`;
+        const yMax = yMaxPerAxis[value];
+
+        if (i === 0) {
+            layout.yaxis = {
+                title: { text: unitLabel },
+                range: [0, yMax * 1.1]
+            };
+        } else if (i === 1) {
+            layout[axisKey] = {
+                title: { text: unitLabel },
+                overlaying: 'y',
+                side: 'right',
+                range: [0, yMax * 1.1]
+            };
+        } else {
+            // i >= 2: autoshift alternating left/right
+            layout[axisKey] = {
+                title: { text: unitLabel },
+                anchor: 'free',
+                overlaying: 'y',
+                side: i % 2 === 0 ? 'left' : 'right',
+                autoshift: true,
+                range: [0, yMax * 1.1]
+            };
+        }
+    });
+
+    Plotly.newPlot(chartDiv, traces, layout, {
         responsive: true,
         displaylogo: false,
         modeBarButtonsToAdd: ["select2d", "lasso2d"]

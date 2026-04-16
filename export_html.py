@@ -5,10 +5,10 @@ from db import get_all_data
 def export_single_html():
     data = get_all_data()
 
-    with open("dashboard.html") as f:
+    with open("dashboard.html", encoding="utf-8") as f:
         html = f.read()
 
-    with open("unit.js") as f:
+    with open("unit.js", encoding="utf-8") as f:
         unit_js = f.read()
 
     # embed unit.js
@@ -18,14 +18,18 @@ def export_single_html():
     )
 
     # embed data
-    data_script = f"<script>\nconst EMBEDDED_DATA = {json.dumps(data)};\n</script>"
-
+    embedded = f"const EMBEDDED_DATA = {json.dumps(data, ensure_ascii=False)};"
     html = html.replace(
-        "<script>\nlet rawData = [];",
-        data_script + "\n<script>\nlet rawData = [];"
+        "/* __EMBEDDED_DATA_PLACEHOLDER__ */",
+        embedded
     )
 
-    with open("dashboard_offline.html", "w") as f:
+    if "EMBEDDED_DATA" not in html:
+        raise RuntimeError("ERROR: EMBEDDED_DATA was not injected! Check placeholder in dashboard.html")
+    if "unit.js" in html:
+        raise RuntimeError("ERROR: unit.js was not inlined! Check src tag in dashboard.html")
+
+    with open("dashboard_offline.html", "w", encoding="utf-8") as f:
         f.write(html)
 
     print("Created dashboard_offline.html")
