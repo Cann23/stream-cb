@@ -104,15 +104,27 @@ python3 add_cb.py $CONTEXT_ARGS -value $METRIC_ARGS
 ### 3 — fixed test values
 
 ```
-python3 add_cb.py -application "STREAM" -region "TestCluster" \
-  -value "Copy=23526.3MB/s" \
-         "Scale=17374.0MB/s" \
-         "Add=19743.3MB/s" \
-         "Triad=19625.5MB/s"
+python3 add_cb.py -application "STREAM" -host "TestMachine" \
+  -region "copy" -max_entries=3 \
+  -value "bandwidth=10.0MB/s" "flops=1.2GF/s" "iterations=100"
 ```
 
 ```
-python3 add_cb.py -application "STREAM" -region "TestCluster3" -max_entries=3  -value "Copy=10.0MB/s"          "Scale=10.0MB/s"          "Add=10.0MB/s"          "Triad=10.0MB/s"
+python3 add_cb.py -application "STREAM" -host "TestMachine" \
+  -region "scale" -max_entries=3 \
+  -value "bandwidth=10.0MB/s" "flops=1.1GF/s" "iterations=100"
+```
+
+```
+python3 add_cb.py -application "STREAM" -host "TestMachine" \
+  -region "add" -max_entries=3 \
+  -value "bandwidth=10.0MB/s" "flops=1.3GF/s" "iterations=100"
+```
+
+```
+python3 add_cb.py -application "STREAM" -host "TestMachine" \
+  -region "triad" -max_entries=3 \
+  -value "bandwidth=10.0MB/s" "flops=1.4GF/s" "iterations=100"
 ```
 
 ---
