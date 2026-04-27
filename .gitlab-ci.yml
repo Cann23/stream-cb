@@ -38,6 +38,7 @@ update_db:
         echo "Inserting kernel=$kernel bw=$bw flops=$flops iters=$iters"
         python3 add_cb.py \
           -application "STREAM" \
+          -max_entries=12 \
           -region "$kernel" \
           -value "bandwidth=$bw" "flops=$flops" "iterations=$iters"
       done
