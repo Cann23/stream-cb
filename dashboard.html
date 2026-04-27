@@ -157,7 +157,19 @@ function initDropdowns() {
         drawChart();
     };
 
-    valueSelect.onchange = () => drawChart();
+    valueSelect.onchange = () => {
+        const selected = [...valueSelect.selectedOptions];
+
+        // Allow maximum 2 selections
+        if (selected.length > 2) {
+            // Deselect the last selected option
+            selected[selected.length - 1].selected = false;
+            alert("You can select at most 2 values.");
+        }
+
+        drawChart();
+    };
+
     limitSelect.onchange = () => drawChart();
     // Initialize everything
     updateHosts();
@@ -239,11 +251,18 @@ function updateValues() {
         return;
     }
 
-    [...intersection].sort().forEach(value => {
+    const values = [...intersection].sort();
+
+    values.forEach((value, idx) => {
         const opt = document.createElement("option");
         opt.value = value;
         opt.text = value;
-        opt.selected = true;  // select all intersection values by default
+
+        // only preselect first 2
+        if (idx < 2) {
+            opt.selected = true;
+        }
+
         valueSelect.appendChild(opt);
     });
 }
