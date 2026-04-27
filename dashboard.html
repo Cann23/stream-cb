@@ -25,13 +25,8 @@
 <select id="valueSelect" multiple size="5" style="vertical-align:top;"></select>
 
 <label style="margin-left:20px;">Show last:</label>
-<select id="limitSelect">
-    <option value="10">10</option>
-    <option value="30" selected>30</option>
-    <option value="50">50</option>
-    <option value="100">100</option>
-    <option value="0">All</option>
-</select>
+
+<select id="limitSelect"></select>
 
 <div id="chart" style="margin-top: 40px; height: 500px;"></div>
 
@@ -123,12 +118,38 @@ if (typeof EMBEDDED_DATA !== "undefined") {
         });
 }
 
+function setupLimitSelect() {
+    const defaultMax = getDefaultMaxEntries();
+    const baseOptions = [10, 30, 50, 100];
+
+    // Insert defaultMax in sorted position only if not already present
+    if (!baseOptions.includes(defaultMax)) {
+        baseOptions.push(defaultMax);
+        baseOptions.sort((a, b) => a - b);
+    }
+
+    // Append "All" at the end
+    const options = [...baseOptions, 0];
+
+    limitSelect.innerHTML = "";
+    options.forEach(val => {
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.text = val === 0 ? "All" : val;
+        opt.selected = (val === defaultMax);
+        limitSelect.appendChild(opt);
+    });
+}
+
 function initDropdowns() {
     appSelect = document.getElementById("appSelect");
     hostSelect = document.getElementById("hostSelect");
     regionSelect = document.getElementById("regionSelect");
     valueSelect = document.getElementById("valueSelect");
     limitSelect = document.getElementById("limitSelect");
+
+    setupLimitSelect();
+
     // Fill Application dropdown
     const apps = [...new Set(rawData.map(r => r.application))];
     apps.forEach(app => {
@@ -143,12 +164,14 @@ function initDropdowns() {
         updateHosts(); 
         updateRegions();
         updateValues();
+        setupLimitSelect();
         drawChart();
     };
 
     hostSelect.onchange = () => {
         updateRegions();
         updateValues();
+        setupLimitSelect();
         drawChart();
     };
 
@@ -275,6 +298,17 @@ function getDashForRegion(region) {
     return regionDashMap[region];
 }
 
+function getDefaultMaxEntries() {
+    // Use the LATEST record's max_entries, not the minimum across all records
+    const sorted = [...rawData].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    for (let i = sorted.length - 1; i >= 0; i--) {
+        if (sorted[i].max_entries !== undefined && sorted[i].max_entries !== null) {
+            return sorted[i].max_entries;
+        }
+    }
+    return 365; // fallback if no record has max_entries
+}
+
 function drawChart() {
     // Reset at the top so dash assignment is consistent per render
     Object.keys(regionDashMap).forEach(k => delete regionDashMap[k]);
@@ -291,7 +325,10 @@ function drawChart() {
         return;
     }
 
-    const limit = parseInt(limitSelect.value);
+    const limit = limitSelect.value
+        ? parseInt(limitSelect.value)
+        : getDefaultMaxEntries();
+
     let filtered = rawData
         .filter(r => r.application === app && r.host === host && regions.includes(r.region))
         .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
