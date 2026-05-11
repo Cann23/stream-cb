@@ -1,8 +1,9 @@
 import sqlite3
+import os
 from datetime import datetime
 
 # Database file: config.db
-DB_FILE = 'config.db'
+DB_FILE = os.path.join(os.path.dirname(__file__), '..', 'data', 'config.db')
 
 # initialize the database
 def init_db():

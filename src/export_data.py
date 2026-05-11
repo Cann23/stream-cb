@@ -1,9 +1,14 @@
 import sqlite3
 import json
+import os
 
-DB_FILE = "config.db"
+_ROOT = os.path.dirname(os.path.dirname(__file__))  # repo root
+DB_FILE = os.path.join(_ROOT, 'data', 'config.db')
 
-def export_db_to_json(out_file="data.json"):
+def export_db_to_json(out_file=None):
+    if out_file is None:
+        out_file = os.path.join(_ROOT, 'data', 'data.json')
+        
     conn = sqlite3.connect(DB_FILE)
     cursor = conn.cursor()
 

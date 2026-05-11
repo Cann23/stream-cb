@@ -18,12 +18,12 @@ update_db:
   cache:
     key: "persistent-db-v1.6"
     paths:
-      - config.db
+      - data/config.db
     policy: pull-push
 
   script:
     - echo "--- Updating DB with STREAM benchmark ---"
-    - chmod +x add_cb.py read_data.py export_data.py parse_stream.py
+    - chmod +x src/add_cb.py src/read_data.py src/export_data.py src/parse_stream.py
 
     # Build STREAM
     - echo "--- Compiling STREAM ---"
@@ -32,11 +32,12 @@ update_db:
     # Run STREAM benchmark
     - echo "--- Running STREAM ---"
     - ./stream/stream-exec > stream/stream.log
+    - mkdir -p data
 
     - |
-      python3 parse_stream.py stream/stream.log | while IFS='|' read -r kernel bw flops iters; do
+      python3 src/parse_stream.py stream/stream.log | while IFS='|' read -r kernel bw flops iters; do
         echo "Inserting kernel=$kernel bw=$bw flops=$flops iters=$iters"
-        python3 add_cb.py \
+        python3 src/add_cb.py \
           -application "STREAM" \
           -max_entries=12 \
           -region "$kernel" \
@@ -68,19 +69,19 @@ generate_dashboard:
   cache:
     key: "persistent-db-v1.6"
     paths:
-      - config.db
+      - data/config.db
     policy: pull # only pull to avoid overwriting
 
   script:
     - echo "--- Reading data from DB ---"
-    - python3 read_data.py
+    - python3 src/read_data.py
 
     - echo "--- Generating offline dashboard (data embedded) ---"
-    - python3 export_html.py          # produces dashboard_offline.html
+    - python3 src/export_html.py          # produces dashboard_offline.html
 
     - echo "--- Preparing public folder ---"
     - mkdir -p public
-    - cp dashboard_offline.html public/index.html   # single self-contained file
+    - cp dashboard/dashboard_offline.html public/index.html   # single self-contained file
   
   artifacts:
     when: always
